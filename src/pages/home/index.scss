@@ -1,0 +1,286 @@
+.page {
+  min-height: 100vh;
+  background-color: $color-bg-home;
+  display: flex;
+  flex-direction: column;
+}
+
+// Gradient header
+.header {
+  background: $gradient-header;
+  padding: $spacing-lg $spacing-lg $spacing-xl;
+  border-radius: 0 0 40px 40px;
+  box-shadow: $shadow-header;
+}
+
+.greeting {
+  font-size: $font-caption;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.app-title {
+  display: block;
+  font-size: $font-h2;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-top: 4px;
+}
+
+// Search bar
+.search-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin: $spacing-md $spacing-lg 0;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-radius: $radius-full;
+  border: 1px solid rgba(74, 124, 247, 0.1);
+  padding: 0 $spacing-md;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.search-input {
+  flex: 1;
+  font-size: $font-small;
+  color: $color-text;
+  height: 72px;
+}
+
+.search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.search-clear-text {
+  font-size: $font-small;
+  color: $color-text-muted;
+}
+
+// Filter bar
+.filter-bar {
+  display: flex;
+  flex-direction: row;
+  padding: $spacing-md $spacing-lg $spacing-sm;
+  gap: $spacing-sm;
+}
+
+.filter-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $radius-full;
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(74, 124, 247, 0.1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+
+  &.active {
+    background-color: $color-primary-bg;
+    border-color: $color-primary;
+  }
+
+  &.open {
+    border-color: $color-primary;
+  }
+}
+
+.filter-btn-text {
+  font-size: $font-small;
+  color: $color-text-secondary;
+  font-weight: 500;
+
+  .active & {
+    color: $color-primary;
+  }
+}
+
+.filter-arrow {
+  font-size: 18px;
+  color: $color-text-muted;
+  margin-left: 4px;
+
+  .active & {
+    color: $color-primary;
+  }
+}
+
+// Filter panel
+.filter-panel {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: $spacing-sm $spacing-lg;
+  gap: $spacing-sm;
+  background-color: transparent;
+}
+
+.filter-option {
+  padding: $spacing-xs $spacing-md;
+  border-radius: $radius-full;
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(74, 124, 247, 0.1);
+
+  &.selected {
+    background-color: $color-primary-bg;
+    border-color: $color-primary;
+  }
+}
+
+.filter-option-text {
+  font-size: $font-small;
+  color: $color-text-secondary;
+  font-weight: 500;
+
+  &.selected {
+    color: $color-primary;
+    font-weight: 700;
+  }
+}
+
+// Activity list
+.list {
+  flex: 1;
+  padding-top: $spacing-sm;
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 160px;
+}
+
+.empty-emoji {
+  font-size: 96px;
+  margin-bottom: $spacing-md;
+}
+
+.empty-title {
+  font-size: $font-h3;
+  font-weight: 600;
+  color: $color-text;
+  margin-bottom: 8px;
+}
+
+.empty-subtitle {
+  font-size: $font-caption;
+  color: $color-text-muted;
+}
+
+// Two-column grid
+.card-grid {
+  overflow: hidden;
+  padding: 0 12px;
+}
+
+.card-col {
+  width: 50%;
+  box-sizing: border-box;
+  float: left;
+}
+
+.card-col:first-child {
+  padding-right: 6px;
+}
+
+.card-col:last-child {
+  padding-left: 6px;
+}
+
+// Activity card
+.card {
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-md;
+  margin-bottom: 12px;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(74, 124, 247, 0.06);
+}
+
+.card-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-emoji {
+  font-size: 44px;
+}
+
+.status-badge {
+  padding: 2px $spacing-xs;
+  border-radius: $radius-full;
+}
+
+.card-title {
+  display: block;
+  font-size: $font-caption;
+  font-weight: 600;
+  color: $color-text;
+  margin-top: $spacing-xs;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-tags {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.card-category {
+  padding: 2px 8px;
+  border-radius: $radius-full;
+  background-color: $color-primary-bg;
+}
+
+.card-category-text {
+  font-size: 18px;
+  color: $color-primary;
+  font-weight: 600;
+}
+
+.card-info {
+  display: block;
+  font-size: $font-small;
+  color: $color-text-secondary;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-info-sub {
+  display: block;
+  font-size: $font-small;
+  color: $color-text-muted;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-top: $spacing-xs;
+}
+
+.card-people {
+  font-size: $font-small;
+  color: $color-text-muted;
+}
+
+.card-cost {
+  font-size: $font-small;
+  color: $color-primary;
+  font-weight: 600;
+}

@@ -1,0 +1,228 @@
+.messages-page {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 100vh;
+  background-color: $color-bg-messages;
+}
+
+.header {
+  width: 100%;
+  box-sizing: border-box;
+  background: $gradient-header;
+  padding: $spacing-lg $spacing-lg $spacing-xl;
+  border-radius: 0 0 40px 40px;
+  box-shadow: $shadow-header;
+}
+
+.header-title {
+  font-size: $font-h1;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.conv-list {
+  width: 100%;
+  box-sizing: border-box;
+  height: calc(100vh - 160px);
+  padding: $spacing-md $spacing-md 0;
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 160px;
+}
+
+.empty-emoji {
+  font-size: 96px;
+  margin-bottom: $spacing-md;
+}
+
+.empty-title {
+  font-size: $font-h3;
+  font-weight: 600;
+  color: $color-text;
+  margin-bottom: 8px;
+}
+
+.empty-subtitle {
+  font-size: $font-caption;
+  color: $color-text-muted;
+}
+
+.conv-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-md;
+  margin-bottom: $spacing-sm;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(74, 124, 247, 0.06);
+
+  &.dissolved {
+    opacity: 0.5;
+  }
+}
+
+.conv-avatar-wrap {
+  margin-right: $spacing-md;
+  flex-shrink: 0;
+}
+
+.conv-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.conv-top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.conv-name {
+  font-size: $font-body;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.conv-tag {
+  padding: 2px $spacing-xs;
+  border-radius: $radius-full;
+
+  &.buddy {
+    background-color: $color-green-bg;
+  }
+
+  &.group {
+    background-color: $color-primary-bg;
+  }
+
+  &.system {
+    background-color: $color-orange-bg;
+  }
+}
+
+.conv-tag-text {
+  font-size: 18px;
+  color: $color-text-secondary;
+}
+
+.conv-last-msg {
+  font-size: $font-small;
+  color: $color-text-muted;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conv-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  margin-left: $spacing-sm;
+}
+
+.conv-time {
+  font-size: 18px;
+  color: $color-text-muted;
+}
+
+.unread-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: $gradient-btn-primary;
+  margin-top: 8px;
+  box-shadow: 0 2px 8px rgba(74, 124, 247, 0.3);
+}
+
+// Modal
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: $color-card;
+  border-radius: $radius-card;
+  padding: $spacing-xl;
+  width: 80%;
+}
+
+.modal-title {
+  display: block;
+  font-size: $font-h3;
+  font-weight: 700;
+  color: $color-text;
+  margin-bottom: $spacing-md;
+  text-align: center;
+}
+
+.modal-text {
+  display: block;
+  font-size: $font-caption;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-lg;
+  text-align: center;
+}
+
+.modal-btns {
+  display: flex;
+  flex-direction: row;
+  gap: $spacing-md;
+}
+
+.modal-cancel {
+  flex: 1;
+  padding: $spacing-md 0;
+  border-radius: $radius-button;
+  background-color: $color-bg;
+  border: 1px solid $color-border;
+  align-items: center;
+}
+
+.modal-cancel-text {
+  font-size: $font-caption;
+  color: $color-text-secondary;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+}
+
+.modal-confirm {
+  flex: 1;
+  padding: $spacing-md 0;
+  border-radius: $radius-button;
+  background-color: $color-primary;
+  align-items: center;
+
+  &.danger {
+    background-color: $color-red;
+  }
+}
+
+.modal-confirm-text {
+  font-size: $font-caption;
+  color: #FFFFFF;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+}

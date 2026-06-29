@@ -1,0 +1,302 @@
+.profile-page {
+  min-height: 100vh;
+  background-color: $color-bg-profile;
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+
+.page-title {
+  display: block;
+  font-size: $font-h1;
+  font-weight: 700;
+  color: #FFFFFF;
+  padding: $spacing-lg $spacing-lg 0;
+  background: $gradient-header;
+}
+
+.profile-header {
+  display: flex;
+  flex-direction: row;
+  padding: $spacing-md $spacing-lg $spacing-xl;
+  align-items: center;
+  background: $gradient-header;
+  border-radius: 0 0 40px 40px;
+  box-shadow: $shadow-header;
+}
+
+.avatar {
+  margin-right: $spacing-md;
+  flex-shrink: 0;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-name {
+  display: block;
+  font-size: $font-h3;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.profile-bio {
+  display: block;
+  font-size: $font-small;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 4px;
+}
+
+.profile-stats {
+  display: flex;
+  flex-direction: row;
+  margin-top: $spacing-sm;
+}
+
+.stat {
+  margin-right: $spacing-lg;
+}
+
+.stat-value {
+  display: block;
+  font-size: $font-h3;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.stat-label {
+  display: block;
+  font-size: $font-small;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.edit-btn {
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-full;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.15);
+  flex-shrink: 0;
+}
+
+.edit-btn-text {
+  font-size: $font-small;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.tag-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: $spacing-xs;
+  padding: $spacing-md $spacing-lg;
+}
+
+.profile-tag {
+  padding: 4px $spacing-md;
+  border-radius: $radius-full;
+  background-color: $color-primary-bg;
+  border: 1px solid rgba(74, 124, 247, 0.15);
+}
+
+.profile-tag-text {
+  font-size: $font-small;
+  color: $color-primary;
+}
+
+.rating-stars {
+  font-size: 26px;
+  color: #FDCB6E;
+  letter-spacing: 2px;
+}
+
+.review-tags-section {
+  padding: 0 $spacing-lg $spacing-md;
+}
+
+.review-section-label {
+  display: block;
+  font-size: $font-caption;
+  font-weight: 600;
+  color: $color-text;
+  margin-bottom: $spacing-sm;
+}
+
+.hot-tag-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: $spacing-xs;
+}
+
+.hot-tag {
+  padding: 4px $spacing-md;
+  border-radius: $radius-full;
+  background-color: $color-green-bg;
+}
+
+.hot-tag-text {
+  font-size: $font-small;
+  color: $color-green;
+  font-weight: 500;
+}
+
+.divider {
+  height: 1px;
+  background-color: $color-border;
+  margin: 0 $spacing-lg $spacing-sm;
+}
+
+.segment {
+  display: flex;
+  flex-direction: row;
+  margin: 0 $spacing-lg $spacing-md;
+  background-color: rgba(74, 124, 247, 0.06);
+  border-radius: $radius-button;
+  padding: 6px;
+}
+
+.segment-tab {
+  flex: 1;
+  padding: $spacing-sm 0;
+  border-radius: $radius-sm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.active {
+    background-color: $color-card;
+    box-shadow: $shadow-card;
+  }
+}
+
+.segment-text {
+  font-size: $font-caption;
+  color: $color-text-muted;
+  font-weight: 500;
+
+  &.active {
+    color: $color-primary;
+    font-weight: 700;
+  }
+}
+
+.activity-card {
+  display: flex;
+  flex-direction: row;
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-md;
+  margin: 0 $spacing-lg $spacing-sm;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(74, 124, 247, 0.06);
+}
+
+.card-emoji {
+  font-size: 56px;
+  margin-right: $spacing-md;
+}
+
+.card-content {
+  flex: 1;
+}
+
+.card-title {
+  display: block;
+  font-size: $font-body;
+  font-weight: 600;
+  color: $color-text;
+  margin-top: $spacing-xs;
+}
+
+.card-info {
+  display: block;
+  font-size: $font-small;
+  color: $color-text-secondary;
+  margin-top: 8px;
+}
+
+.empty {
+  padding: 80px 0;
+  align-items: center;
+}
+
+.empty-text {
+  font-size: $font-caption;
+  color: $color-text-muted;
+}
+
+.logout-btn {
+  margin: $spacing-xl $spacing-lg 0;
+  padding: $spacing-lg 0;
+  border-radius: $radius-button;
+  background-color: $color-card;
+  border: 1px solid $color-red;
+  align-items: center;
+}
+
+.logout-text {
+  font-size: $font-caption;
+  color: $color-red;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+}
+
+.logout-confirm {
+  margin: $spacing-xl $spacing-lg 0;
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-xl;
+  align-items: center;
+  box-shadow: $shadow-card;
+}
+
+.logout-confirm-text {
+  font-size: $font-body;
+  color: $color-text;
+  display: block;
+  text-align: center;
+  margin-bottom: $spacing-lg;
+}
+
+.logout-btns {
+  display: flex;
+  flex-direction: row;
+  gap: $spacing-md;
+}
+
+.cancel-btn {
+  flex: 1;
+  padding: $spacing-md 0;
+  border-radius: $radius-button;
+  background-color: $color-bg;
+  border: 1px solid $color-border;
+  align-items: center;
+}
+
+.cancel-text {
+  font-size: $font-caption;
+  color: $color-text-secondary;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+}
+
+.confirm-btn {
+  flex: 1;
+  padding: $spacing-md 0;
+  border-radius: $radius-button;
+  background-color: $color-red;
+  align-items: center;
+}
+
+.confirm-text {
+  font-size: $font-caption;
+  color: #FFFFFF;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+}

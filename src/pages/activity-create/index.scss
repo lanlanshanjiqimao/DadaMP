@@ -1,0 +1,238 @@
+.create-page {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 100vh;
+  background-color: $color-bg;
+  display: flex;
+  flex-direction: column;
+}
+
+.create-nav {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md $spacing-lg;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.nav-back {
+  width: 120px;
+}
+
+.nav-back-text {
+  font-size: $font-caption;
+  color: $color-primary;
+}
+
+.nav-title {
+  font-size: $font-body;
+  font-weight: 700;
+  color: $color-text;
+}
+
+.nav-placeholder {
+  width: 120px;
+}
+
+.create-scroll {
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 $spacing-lg;
+  padding-bottom: 180px;
+}
+
+.field-group {
+  margin-bottom: 40px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.field-label {
+  font-size: $font-caption;
+  font-weight: 600;
+  color: $color-text;
+  margin-bottom: $spacing-md;
+  display: block;
+}
+
+.field-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 88px;
+  line-height: 88px;
+  background-color: $color-card;
+  border: 1px solid $color-border;
+  border-radius: $radius-input;
+  padding: 0 $spacing-lg;
+  font-size: $font-body;
+  color: $color-text;
+}
+
+.field-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 160px;
+  background-color: $color-card;
+  border: 1px solid $color-border;
+  border-radius: $radius-input;
+  padding: $spacing-md $spacing-lg;
+  font-size: $font-body;
+  color: $color-text;
+  line-height: 1.6;
+}
+
+.char-counter {
+  font-size: $font-small;
+  color: $color-text-muted;
+  text-align: right;
+  margin-top: 8px;
+  display: block;
+}
+
+.category-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.category-pill {
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-full;
+  background-color: $color-card;
+  border: 1px solid $color-border;
+
+  &.selected {
+    background-color: $color-primary-bg;
+    border-color: $color-primary;
+  }
+}
+
+.category-text {
+  font-size: $font-small;
+  color: $color-text-secondary;
+  font-weight: 500;
+
+  &.selected {
+    color: $color-primary;
+    font-weight: 700;
+  }
+}
+
+.picker-display {
+  width: 100%;
+  box-sizing: border-box;
+  height: 88px;
+  line-height: 88px;
+  background-color: $color-card;
+  border: 1px solid $color-border;
+  border-radius: $radius-input;
+  padding: 0 $spacing-lg;
+}
+
+.picker-text {
+  font-size: $font-body;
+  color: $color-text;
+}
+
+.picker-placeholder {
+  font-size: $font-body;
+  color: $color-text-muted;
+}
+
+// Image upload
+.image-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.image-item {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  border-radius: $radius-input;
+  overflow: hidden;
+}
+
+.image-thumb {
+  width: 160px;
+  height: 160px;
+}
+
+.image-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-bottom-left-radius: $radius-input;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-remove-text {
+  color: #FFFFFF;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.image-add {
+  width: 160px;
+  height: 160px;
+  border: 2px dashed $color-border;
+  border-radius: $radius-input;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-add-icon {
+  font-size: 48px;
+  color: $color-text-muted;
+  line-height: 1;
+}
+
+.image-add-text {
+  font-size: $font-small;
+  color: $color-text-muted;
+  margin-top: 4px;
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: $spacing-md $spacing-lg;
+  padding-bottom: calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background-color: #FFFFFF;
+  border-top: 1px solid $color-border;
+}
+
+.publish-btn {
+  background: $gradient-btn-primary !important;
+  color: #FFFFFF !important;
+  border-radius: $radius-button !important;
+  font-size: $font-body !important;
+  font-weight: 600 !important;
+  border: none !important;
+  width: 100% !important;
+  box-shadow: $shadow-btn !important;
+
+  &::after {
+    border: none;
+  }
+
+  &.disabled {
+    opacity: 0.5;
+  }
+}

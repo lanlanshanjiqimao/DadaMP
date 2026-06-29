@@ -1,0 +1,66 @@
+// Colors — Primary (Blue)
+$color-primary: #4A7CF7;
+$color-primary-light: #7DA4FF;
+$color-primary-bg: #EEF2FF;
+$color-primary-dark: #3A6AE0;
+
+// Colors — Status
+$color-green: #00B894;
+$color-green-bg: #E8FBF5;
+$color-orange: #FDCB6E;
+$color-orange-bg: #FFF8E1;
+$color-red: #FF6B6B;
+$color-red-bg: #FFF0F0;
+
+// Colors — Surface
+$color-bg: #F7F8FA;
+$color-card: #FFFFFF;
+$color-border: #E8ECF0;
+
+// Colors — Text
+$color-text: #2D3436;
+$color-text-secondary: #636E72;
+$color-text-muted: #B2BEC3;
+
+// Colors — Scene backgrounds
+$color-bg-home: #EFF3FF;
+$color-bg-messages: #F0F7F4;
+$color-bg-profile: #F0F2F8;
+
+// Colors — Gradients
+$gradient-primary: linear-gradient(135deg, #4A7CF7 0%, #7DA4FF 100%);
+$gradient-primary-dark: linear-gradient(135deg, #3A6AE0 0%, #4A7CF7 100%);
+$gradient-header: linear-gradient(160deg, #4A7CF7 0%, #6B93F8 50%, #9DB8FF 100%);
+$gradient-card: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+$gradient-btn-primary: linear-gradient(135deg, #4A7CF7 0%, #6B93F8 100%);
+
+// Shadows
+$shadow-card: 0 2px 12px rgba(74, 124, 247, 0.08), 0 4px 24px rgba(0, 0, 0, 0.04);
+$shadow-card-hover: 0 4px 16px rgba(74, 124, 247, 0.12), 0 8px 32px rgba(0, 0, 0, 0.06);
+$shadow-btn: 0 4px 16px rgba(74, 124, 247, 0.3);
+$shadow-header: 0 4px 20px rgba(74, 124, 247, 0.15);
+
+// Spacing
+$spacing-xs: 8px;
+$spacing-sm: 16px;
+$spacing-md: 24px;
+$spacing-lg: 32px;
+$spacing-xl: 40px;
+$spacing-xxl: 48px;
+$spacing-xxxl: 64px;
+
+// Border Radius
+$radius-card: 32px;
+$radius-input: 24px;
+$radius-button: 20px;
+$radius-sm: 16px;
+$radius-small: 16px;
+$radius-full: 999px;
+
+// Typography
+$font-h1: 48px;
+$font-h2: 40px;
+$font-h3: 34px;
+$font-body: 30px;
+$font-caption: 26px;
+$font-small: 22px;

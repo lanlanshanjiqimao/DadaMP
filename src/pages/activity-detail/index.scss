@@ -1,0 +1,499 @@
+.detail-page {
+  min-height: 100vh;
+  background-color: $color-bg-home;
+}
+
+.detail-scroll {
+  padding-bottom: calc(160px + env(safe-area-inset-bottom));
+}
+
+// Hero
+.hero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-lg;
+  background: $gradient-header;
+  border-radius: 0 0 40px 40px;
+  box-shadow: $shadow-header;
+}
+
+.hero-emoji {
+  font-size: 80px;
+}
+
+.hero-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.hero-status {
+  padding: 8px $spacing-md;
+  border-radius: $radius-full;
+}
+
+.fav-btn {
+  padding: $spacing-sm;
+}
+
+.fav-icon {
+  font-size: 40px;
+}
+
+// Info card
+.info-card {
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-lg;
+  margin: $spacing-md $spacing-lg;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(74, 124, 247, 0.06);
+}
+
+.info-title {
+  display: block;
+  font-size: $font-h3;
+  font-weight: 700;
+  color: $color-text;
+  margin-bottom: $spacing-sm;
+}
+
+.info-tags {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: $spacing-md;
+}
+
+.info-tag {
+  padding: 2px 12px;
+  border-radius: $radius-full;
+
+  &.primary {
+    background-color: $color-primary-bg;
+  }
+
+  &.green {
+    background-color: $color-green-bg;
+  }
+}
+
+.info-tag-text {
+  font-size: $font-small;
+  font-weight: 600;
+
+  &.primary {
+    color: $color-primary;
+  }
+
+  &.green {
+    color: $color-green;
+  }
+}
+
+.info-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: $spacing-sm;
+}
+
+.info-label {
+  font-size: $font-caption;
+  color: $color-text-secondary;
+  width: 140px;
+  flex-shrink: 0;
+}
+
+.info-value {
+  font-size: $font-caption;
+  color: $color-text;
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+// Description card
+.desc-card {
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-lg;
+  margin: 0 $spacing-lg $spacing-md;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(74, 124, 247, 0.06);
+}
+
+.desc-title {
+  display: block;
+  font-size: $font-body;
+  font-weight: 600;
+  color: $color-text;
+  margin-bottom: $spacing-sm;
+}
+
+.desc-text {
+  font-size: $font-caption;
+  color: $color-text-secondary;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+// Organizer card
+.organizer-card {
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-lg;
+  margin: 0 $spacing-lg $spacing-md;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(74, 124, 247, 0.06);
+}
+
+.organizer-main {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.organizer-info {
+  flex: 1;
+  margin-left: $spacing-md;
+  min-width: 0;
+}
+
+.organizer-name {
+  display: block;
+  font-size: $font-body;
+  font-weight: 700;
+  color: $color-text;
+  margin-bottom: 4px;
+}
+
+.organizer-stats {
+  display: flex;
+  flex-direction: row;
+  gap: $spacing-md;
+}
+
+.organizer-stat {
+  font-size: $font-small;
+  color: $color-text-secondary;
+}
+
+.organizer-badge {
+  padding: 4px $spacing-md;
+  border-radius: $radius-full;
+  background-color: $color-primary-bg;
+  flex-shrink: 0;
+}
+
+.organizer-badge-text {
+  font-size: $font-small;
+  color: $color-primary;
+  font-weight: 600;
+}
+
+// Members card
+.members-card {
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-lg;
+  margin: 0 $spacing-lg $spacing-md;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(74, 124, 247, 0.06);
+}
+
+.members-title {
+  display: block;
+  font-size: $font-body;
+  font-weight: 600;
+  color: $color-text;
+  margin-bottom: $spacing-md;
+}
+
+.members-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+}
+
+.member-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100px;
+}
+
+.member-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100px;
+  gap: 4px;
+}
+
+.member-name {
+  font-size: $font-small;
+  color: $color-text-secondary;
+  margin-top: 4px;
+}
+
+// Organizer actions
+.organizer-actions {
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-lg;
+  margin: 0 $spacing-lg $spacing-md;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(74, 124, 247, 0.06);
+}
+
+.section-title {
+  display: block;
+  font-size: $font-body;
+  font-weight: 600;
+  color: $color-text;
+  margin-bottom: $spacing-md;
+}
+
+.action-row {
+  display: flex;
+  flex-direction: row;
+  gap: $spacing-md;
+}
+
+.action-btn {
+  flex: 1;
+  padding: $spacing-md 0;
+  border-radius: $radius-button;
+  background: $gradient-btn-primary;
+  align-items: center;
+  box-shadow: $shadow-btn;
+
+  &.danger {
+    background-color: $color-red;
+    box-shadow: 0 4px 16px rgba(255, 107, 107, 0.3);
+  }
+
+  &.outline {
+    background: $gradient-card;
+    border: 1px solid $color-primary;
+    box-shadow: none;
+  }
+}
+
+.action-btn-text {
+  font-size: $font-caption;
+  color: #FFFFFF;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+
+  &.danger {
+    color: #FFFFFF;
+  }
+
+  &.outline {
+    color: $color-primary;
+  }
+}
+
+// Review banner
+.review-banner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background: linear-gradient(135deg, #FFF8E1, #FFF0E0);
+  border-radius: $radius-card;
+  padding: $spacing-md $spacing-lg;
+  margin: 0 $spacing-lg $spacing-md;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(253, 203, 110, 0.3);
+}
+
+.review-banner-emoji {
+  font-size: 48px;
+  margin-right: $spacing-md;
+}
+
+.review-banner-info {
+  flex: 1;
+}
+
+.review-banner-title {
+  display: block;
+  font-size: $font-body;
+  font-weight: 700;
+  color: $color-text;
+  margin-bottom: 2px;
+}
+
+.review-banner-subtitle {
+  font-size: $font-small;
+  color: $color-text-secondary;
+}
+
+.review-banner-arrow {
+  font-size: 40px;
+  color: $color-text-muted;
+}
+
+// Detail images
+.detail-images {
+  margin-bottom: $spacing-md;
+}
+
+.detail-images-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.detail-image {
+  display: inline-block;
+  width: 240px;
+  height: 180px;
+  border-radius: $radius-input;
+  margin-right: $spacing-sm;
+}
+
+// Bottom bar
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: $spacing-md $spacing-lg;
+  padding-bottom: calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background-color: #FFFFFF;
+  border-top: 1px solid $color-border;
+}
+
+.btn-row {
+  display: flex;
+  flex-direction: row;
+  gap: $spacing-md;
+}
+
+.btn-primary {
+  flex: 1;
+  padding: $spacing-lg 0;
+  border-radius: $radius-button;
+  background: $gradient-btn-primary;
+  align-items: center;
+  box-shadow: $shadow-btn;
+
+  &.disabled {
+    opacity: 0.5;
+  }
+}
+
+.btn-primary-text {
+  font-size: $font-body;
+  color: #FFFFFF;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+}
+
+.btn-secondary {
+  flex: 1;
+  padding: $spacing-lg 0;
+  border-radius: $radius-button;
+  background-color: $color-bg;
+  border: 1px solid $color-border;
+  align-items: center;
+}
+
+.btn-secondary-text {
+  font-size: $font-body;
+  color: $color-text-secondary;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+}
+
+// Modal
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: $color-card;
+  border-radius: $radius-card;
+  padding: $spacing-xl;
+  width: 80%;
+}
+
+.modal-title {
+  display: block;
+  font-size: $font-h3;
+  font-weight: 700;
+  color: $color-text;
+  margin-bottom: $spacing-md;
+  text-align: center;
+}
+
+.modal-text {
+  display: block;
+  font-size: $font-caption;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-lg;
+  text-align: center;
+}
+
+.modal-btns {
+  display: flex;
+  flex-direction: row;
+  gap: $spacing-md;
+}
+
+.modal-cancel {
+  flex: 1;
+  padding: $spacing-md 0;
+  border-radius: $radius-button;
+  background-color: $color-bg;
+  border: 1px solid $color-border;
+  align-items: center;
+}
+
+.modal-cancel-text {
+  font-size: $font-caption;
+  color: $color-text-secondary;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+}
+
+.modal-confirm {
+  flex: 1;
+  padding: $spacing-md 0;
+  border-radius: $radius-button;
+  background-color: $color-primary;
+  align-items: center;
+
+  &.danger {
+    background-color: $color-red;
+  }
+}
+
+.modal-confirm-text {
+  font-size: $font-caption;
+  color: #FFFFFF;
+  font-weight: 600;
+  text-align: center;
+  display: block;
+}

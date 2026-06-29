@@ -1,0 +1,128 @@
+.edit-page {
+  min-height: 100vh;
+  background-color: $color-bg-profile;
+  width: 100%;
+}
+
+.edit-nav {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md $spacing-lg;
+  background: $gradient-header;
+}
+
+.nav-back-text {
+  font-size: $font-caption;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.nav-title {
+  font-size: $font-body;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.nav-save-text {
+  font-size: $font-body;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.edit-scroll {
+  height: calc(100vh - 100px);
+  padding: $spacing-md $spacing-lg $spacing-xl;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.field-group {
+  margin-bottom: $spacing-xl;
+}
+
+.field-label {
+  font-size: $font-caption;
+  font-weight: 600;
+  color: $color-text;
+  margin-bottom: $spacing-sm;
+  display: block;
+}
+
+.avatar-upload-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-lg 0;
+}
+
+.avatar-preview {
+  width: 128px;
+  height: 128px;
+  border-radius: 64px;
+}
+
+.avatar-hint {
+  font-size: $font-small;
+  color: $color-primary;
+  font-weight: 500;
+}
+
+.field-input {
+  background-color: $color-card;
+  border: 1px solid $color-border;
+  border-radius: $radius-input;
+  padding: 0 $spacing-md;
+  font-size: $font-body;
+  color: $color-text;
+  width: 100%;
+  box-sizing: border-box;
+  height: 96px;
+  line-height: 96px;
+}
+
+.field-textarea {
+  min-height: 120px;
+}
+
+.char-counter {
+  font-size: $font-small;
+  color: $color-text-muted;
+  text-align: right;
+  margin-top: 8px;
+  display: block;
+  padding-right: $spacing-xs;
+}
+
+.tag-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tag-pill {
+  padding: $spacing-xs $spacing-md;
+  border-radius: $radius-full;
+  background-color: $color-card;
+  border: 1px solid $color-border;
+
+  &.selected {
+    background-color: $color-primary-bg;
+    border-color: $color-primary;
+  }
+}
+
+.tag-pill-text {
+  font-size: $font-small;
+  color: $color-text-secondary;
+  font-weight: 500;
+
+  &.selected {
+    color: $color-primary;
+    font-weight: 700;
+  }
+}
