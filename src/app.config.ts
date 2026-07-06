@@ -1,4 +1,5 @@
 export default defineAppConfig({
+  __usePrivacyCheck__: true,
   pages: [
     'pages/home/index',
     'pages/messages/index',
@@ -10,6 +11,7 @@ export default defineAppConfig({
     'pages/user/index',
     'pages/profile-edit/index',
     'pages/activity-review/index',
+    'pages/privacy/index',
   ],
   tabBar: {
     custom: true,
@@ -29,6 +31,12 @@ export default defineAppConfig({
         text: '私信',
         iconPath: 'assets/tab-message.png',
         selectedIconPath: 'assets/tab-message-active.png',
+      },
+      {
+        pagePath: 'pages/activity-create/index',
+        text: '发布',
+        iconPath: 'assets/tab-home.png',
+        selectedIconPath: 'assets/tab-home-active.png',
       },
       {
         pagePath: 'pages/profile/index',

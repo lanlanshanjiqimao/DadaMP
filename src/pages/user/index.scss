@@ -1,6 +1,6 @@
 .user-page {
   min-height: 100vh;
-  background-color: $color-bg;
+  background-color: $color-bg-home;
 }
 
 .loading {
@@ -155,12 +155,13 @@
 }
 
 .block-btn {
-  background-color: $color-bg !important;
-  color: $color-text-secondary !important;
+  flex: 1;
+  background-color: $color-red !important;
+  color: #FFFFFF !important;
   border-radius: $radius-button !important;
-  font-size: $font-caption !important;
+  font-size: $font-body !important;
   font-weight: 600 !important;
-  border: 1px solid $color-border !important;
+  border: none !important;
 
   &::after {
     border: none;
@@ -169,7 +170,7 @@
 
 .unblock-btn {
   flex: 1;
-  background-color: $color-bg !important;
+  background-color: $color-card !important;
   color: $color-text-secondary !important;
   border-radius: $radius-button !important;
   font-size: $font-body !important;
@@ -245,6 +246,91 @@
   display: block;
 }
 
+.divider {
+  height: 1px;
+  background-color: $color-border;
+  margin: 0 $spacing-lg $spacing-sm;
+}
+
+.segment {
+  display: flex;
+  flex-direction: row;
+  margin: 0 $spacing-lg $spacing-md;
+  background-color: rgba(76, 90, 232, 0.06);
+  border-radius: $radius-button;
+  padding: 6px;
+}
+
+.segment-tab {
+  flex: 1;
+  padding: $spacing-sm 0;
+  border-radius: $radius-sm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.active {
+    background-color: $color-card;
+    box-shadow: $shadow-card;
+  }
+}
+
+.segment-text {
+  font-size: $font-caption;
+  color: $color-text-muted;
+  font-weight: 500;
+
+  &.active {
+    color: $color-primary;
+    font-weight: 700;
+  }
+}
+
+.activity-card {
+  display: flex;
+  flex-direction: row;
+  background: $gradient-card;
+  border-radius: $radius-card;
+  padding: $spacing-md;
+  margin: 0 $spacing-lg $spacing-sm;
+  box-shadow: $shadow-card;
+  border: 1px solid rgba(76, 90, 232, 0.06);
+}
+
+.card-emoji {
+  font-size: 56px;
+  margin-right: $spacing-md;
+}
+
+.card-content {
+  flex: 1;
+}
+
+.card-title {
+  display: block;
+  font-size: $font-body;
+  font-weight: 600;
+  color: $color-text;
+  margin-top: $spacing-xs;
+}
+
+.card-info {
+  display: block;
+  font-size: $font-small;
+  color: $color-text-secondary;
+  margin-top: 8px;
+}
+
+.empty {
+  padding: 80px 0;
+  align-items: center;
+}
+
+.empty-text {
+  font-size: $font-caption;
+  color: $color-text-muted;
+}
+
 // Modal
 .modal-overlay {
   position: fixed;
@@ -293,7 +379,7 @@
   flex: 1;
   padding: $spacing-md 0;
   border-radius: $radius-button;
-  background-color: $color-bg;
+  background-color: $color-card;
   border: 1px solid $color-border;
   align-items: center;
 }

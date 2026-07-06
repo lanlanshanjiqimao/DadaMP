@@ -15,6 +15,7 @@ export interface UserReview {
   activityId: string;
   rating: number;
   tags: string[];
+  customTags?: string[];
   content: string;
   createdAt: string;
 }

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useActivities } from '../../contexts/ActivityContext';
 import { useChat } from '../../contexts/ChatContext';
+import { checkContent } from '../../services/cloud';
 import { ActivityStatus, StatusLabels, getStatusColors, getStatusLabel } from '../../constants/status';
 import { Comment } from '../../types/activity';
 import Avatar from '../../components/Avatar';
@@ -19,6 +20,9 @@ export default function ActivityDetailPage() {
   const { findOrCreateDM, createGroupChat, joinGroupChat, leaveGroupChat, dissolveGroupChat } = useChat();
   const [showJoinConfirm, setShowJoinConfirm] = useState(false);
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [showKickConfirm, setShowKickConfirm] = useState(false);
+  const [kickTarget, setKickTarget] = useState<{ id: string; name: string } | null>(null);
   const [memberUsers, setMemberUsers] = useState<Record<string, any>>({});
 
   const activity = activities.find((a) => a.id === id);
@@ -64,6 +68,10 @@ export default function ActivityDetailPage() {
   async function handleJoin() {
     if (!user || !activity || joining) return;
     if (hasJoined) return;
+    if (activity.removedMemberIds?.includes(user.id)) {
+      Taro.showToast({ title: '不可加入被移除的活动', icon: 'none' });
+      return;
+    }
     if (activity.status === ActivityStatus.COMPLETED || activity.status === ActivityStatus.CANCELLED || isFull) {
       Taro.showToast({ title: '无法加入', icon: 'none' });
       return;
@@ -110,6 +118,31 @@ export default function ActivityDetailPage() {
     leaveGroupChat(activity.id, user.id, user.name).catch(() => {});
   }
 
+  async function handleKick() {
+    if (!activity || !kickTarget) return;
+    setShowKickConfirm(false);
+    const updated = {
+      ...activity,
+      currentPeople: Math.max(1, activity.currentPeople - 1),
+      memberIds: activity.memberIds.filter((m) => m !== kickTarget.id),
+      removedMemberIds: [...(activity.removedMemberIds ?? []), kickTarget.id],
+    };
+    updateLocal(updated);
+    Taro.showToast({ title: '已移除', icon: 'none' });
+    try {
+      await cloud.updateDoc('activities', activity.id, {
+        currentPeople: updated.currentPeople,
+        memberIds: updated.memberIds,
+        removedMemberIds: updated.removedMemberIds,
+      });
+      leaveGroupChat(activity.id, kickTarget.id, kickTarget.name).catch(() => {});
+    } catch {
+      updateLocal(activity);
+      Taro.showToast({ title: '移除失败，请重试', icon: 'none' });
+    }
+    setKickTarget(null);
+  }
+
   async function handleStatusChange(newStatus: ActivityStatus) {
     if (!activity) return;
     updateActivity({ ...activity, status: newStatus });
@@ -153,6 +186,7 @@ export default function ActivityDetailPage() {
 
   async function handleAddComment(content: string, replyToCommentId?: string) {
     if (!user || !activity) return;
+    if (!(await checkContent(content, 2))) return;
     const newComment: Comment = {
       id: `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       userId: user.id,
@@ -188,7 +222,7 @@ export default function ActivityDetailPage() {
                 {getStatusLabel(activity.status)}
               </Text>
             </View>
-            {user && !isOrganizer && (
+            {user && (
               <View className="fav-btn" onClick={handleToggleFavorite}>
                 <Text className="fav-icon">{isFavorited ? '❤️' : '🤍'}</Text>
               </View>
@@ -211,27 +245,8 @@ export default function ActivityDetailPage() {
             </View>
           )}
 
-          {/* Images */}
-          {activity.images && activity.images.length > 0 && (
-            <View className="detail-images">
-              <ScrollView scrollX className="detail-images-scroll">
-                {activity.images.map((fileID, idx) => (
-                  <Image
-                    key={fileID}
-                    className="detail-image"
-                    src={fileID}
-                    mode="aspectFill"
-                    onClick={() => {
-                      Taro.previewImage({ current: fileID, urls: activity.images! });
-                    }}
-                  />
-                ))}
-              </ScrollView>
-            </View>
-          )}
-
           <View className="info-row">
-            <Text className="info-label">📅 日期</Text>
+            <Text className="info-label">📅 活动日期</Text>
             <Text className="info-value">{activity.date} {activity.time}</Text>
           </View>
           <View className="info-row">
@@ -250,13 +265,34 @@ export default function ActivityDetailPage() {
             <Text className="info-label">📋 要求</Text>
             <Text className="info-value">{activity.requirements || '无'}</Text>
           </View>
+          <View className="info-row">
+            <Text className="info-label">🕐 发布日期</Text>
+            <Text className="info-value">{formatCreatedDate(activity.createdAt)}</Text>
+          </View>
         </View>
 
         {/* Description */}
-        {activity.description && (
+        {(activity.description || (activity.images && activity.images.length > 0)) && (
           <View className="desc-card">
             <Text className="desc-title">活动详情</Text>
-            <Text className="desc-text">{activity.description}</Text>
+            {activity.description && <Text className="desc-text">{activity.description}</Text>}
+            {activity.images && activity.images.length > 0 && (
+              <View className="detail-images">
+                <ScrollView scrollX className="detail-images-scroll">
+                  {activity.images.map((fileID, idx) => (
+                    <Image
+                      key={fileID}
+                      className="detail-image"
+                      src={fileID}
+                      mode="aspectFill"
+                      onClick={() => {
+                        Taro.previewImage({ current: fileID, urls: activity.images! });
+                      }}
+                    />
+                  ))}
+                </ScrollView>
+              </View>
+            )}
           </View>
         )}
 
@@ -293,7 +329,7 @@ export default function ActivityDetailPage() {
 
         {/* Participants */}
         {(() => {
-          const participants = activity.memberIds.filter((id) => id !== activity.organizerId);
+          const participants = (activity.memberIds || []).filter((id) => id !== activity.organizerId);
           if (participants.length === 0) return null;
           return (
             <View className="members-card">
@@ -310,6 +346,13 @@ export default function ActivityDetailPage() {
                           Taro.switchTab({ url: '/pages/profile/index' });
                         } else {
                           Taro.navigateTo({ url: `/pages/user/index?id=${memberId}` });
+                        }
+                      }}
+                      onLongPress={() => {
+                        if (isOrganizer) {
+                          const mu = memberUsers[memberId];
+                          setKickTarget({ id: memberId, name: mu?.name || '该成员' });
+                          setShowKickConfirm(true);
                         }
                       }}
                     >
@@ -343,7 +386,10 @@ export default function ActivityDetailPage() {
           <View className="organizer-actions">
             <Text className="section-title">管理活动</Text>
             <View className="action-row">
-              <View className="action-btn outline" onClick={() => Taro.navigateTo({ url: `/pages/activity-create/index?editId=${activity.id}` })}>
+              <View className="action-btn outline" onClick={() => {
+                Taro.setStorageSync('editActivityId', activity.id);
+                Taro.switchTab({ url: '/pages/activity-create/index' });
+              }}>
                 <Text className="action-btn-text outline">编辑活动</Text>
               </View>
               {(activity.status === ActivityStatus.ENROLLING || activity.status === ActivityStatus.FULL) && (
@@ -354,8 +400,8 @@ export default function ActivityDetailPage() {
               <View className="action-btn" onClick={() => handleStatusChange(ActivityStatus.COMPLETED)}>
                 <Text className="action-btn-text">完成活动</Text>
               </View>
-              <View className="action-btn danger" onClick={() => handleStatusChange(ActivityStatus.CANCELLED)}>
-                <Text className="action-btn-text danger">取消活动</Text>
+              <View className="action-btn outline" onClick={() => setShowCancelConfirm(true)}>
+                <Text className="action-btn-text outline">取消活动</Text>
               </View>
             </View>
           </View>
@@ -480,6 +526,48 @@ export default function ActivityDetailPage() {
           </View>
         </View>
       )}
+
+      {/* Cancel activity confirm */}
+      {showCancelConfirm && (
+        <View className="modal-overlay" onClick={() => setShowCancelConfirm(false)}>
+          <View className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <Text className="modal-title">取消活动</Text>
+            <Text className="modal-text">确定要取消「{activity.title}」吗？取消后群聊将解散，此操作不可恢复。</Text>
+            <View className="modal-btns">
+              <View className="modal-cancel" onClick={() => setShowCancelConfirm(false)}>
+                <Text className="modal-cancel-text">再想想</Text>
+              </View>
+              <View className="modal-confirm danger" onClick={() => { setShowCancelConfirm(false); handleStatusChange(ActivityStatus.CANCELLED); }}>
+                <Text className="modal-confirm-text">取消活动</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      )}
+
+      {/* Kick member confirm */}
+      {showKickConfirm && kickTarget && (
+        <View className="modal-overlay" onClick={() => { setShowKickConfirm(false); setKickTarget(null); }}>
+          <View className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <Text className="modal-title">移除成员</Text>
+            <Text className="modal-text">确定要将「{kickTarget.name}」移出活动吗？移除后该成员将无法再加入此活动。</Text>
+            <View className="modal-btns">
+              <View className="modal-cancel" onClick={() => { setShowKickConfirm(false); setKickTarget(null); }}>
+                <Text className="modal-cancel-text">取消</Text>
+              </View>
+              <View className="modal-confirm danger" onClick={handleKick}>
+                <Text className="modal-confirm-text">移除</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      )}
     </View>
   );
+}
+
+function formatCreatedDate(iso: string): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

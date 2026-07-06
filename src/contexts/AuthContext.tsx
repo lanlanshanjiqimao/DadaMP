@@ -43,7 +43,7 @@ interface AuthContextValue extends AuthState {
   logout: () => void;
   updateProfile: (updates: Partial<User>) => Promise<void>;
   getUserById: (id: string, forceRefresh?: boolean) => Promise<User | null>;
-  addReview: (params: { activityId: string; revieweeId: string; rating: number; tags: string[]; content: string }) => Promise<void>;
+  addReview: (params: { activityId: string; revieweeId: string; rating: number; tags: string[]; customTags: string[]; content: string }) => Promise<void>;
   blockUser: (targetUserId: string) => Promise<void>;
   unblockUser: (targetUserId: string) => Promise<void>;
 }
@@ -138,8 +138,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function addReview(params: { activityId: string; revieweeId: string; rating: number; tags: string[]; content: string }) {
-    const { revieweeId, rating, tags, content, activityId } = params;
+  async function addReview(params: { activityId: string; revieweeId: string; rating: number; tags: string[]; customTags: string[]; content: string }) {
+    const { revieweeId, rating, tags, customTags, content, activityId } = params;
     const reviewerId = state.user?.id;
     if (!reviewerId) return;
 
@@ -153,6 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       activityId,
       rating,
       tags,
+      customTags,
       content,
       createdAt: new Date().toISOString(),
     };

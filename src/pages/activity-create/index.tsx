@@ -1,10 +1,12 @@
-import { View, Text, Input, Textarea, ScrollView, Button, Picker, Image } from '@tarojs/components';
-import Taro, { useRouter } from '@tarojs/taro';
+import { View, Text, Input, Textarea, Button, Picker, Image } from '@tarojs/components';
+import Taro, { useDidShow } from '@tarojs/taro';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useActivities } from '../../contexts/ActivityContext';
+import { checkContent } from '../../services/cloud';
 import { useChat } from '../../contexts/ChatContext';
 import { ActivityStatus } from '../../constants/status';
+import { getStatusBarHeight } from '../../hooks/useStatusBarHeight';
 import * as cloud from '../../services/cloud';
 import './index.scss';
 
@@ -41,15 +43,20 @@ const initialForm: FormState = {
 };
 
 export default function ActivityCreatePage() {
-  const router = useRouter();
-  const editId = router.params.editId;
   const { user } = useAuth();
   const { activities, createActivity, updateActivity } = useActivities();
   const { createGroupChat } = useChat();
+  const statusBarHeight = getStatusBarHeight();
   const [form, setForm] = useState<FormState>(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [hasLogin, setHasLogin] = useState(!!user);
 
+  useDidShow(() => {
+    setHasLogin(!!user || !!Taro.getStorageSync('currentUserId'));
+  });
+
+  const editId = Taro.getStorageSync('editActivityId') || '';
   const existingActivity = editId ? activities.find((a) => a.id === editId) : null;
   const isEditing = !!existingActivity;
 
@@ -67,6 +74,9 @@ export default function ActivityCreatePage() {
         description: existingActivity.description || '',
         images: existingActivity.images ?? [],
       });
+    } else {
+      Taro.removeStorageSync('editActivityId');
+      setForm(initialForm);
     }
   }, [editId]);
 
@@ -124,7 +134,14 @@ export default function ActivityCreatePage() {
       return;
     }
 
+    if (submitting) return;
     setSubmitting(true);
+
+    const textToCheck = [form.title, form.description, form.requirements, form.location].filter(Boolean).join(' ');
+    if (!(await checkContent(textToCheck, 3))) {
+      setSubmitting(false);
+      return;
+    }
     try {
       const costPerPerson = form.cost ? parseInt(form.cost, 10) : 0;
       const costText = costPerPerson > 0 ? `¥${costPerPerson}/人` : '免费';
@@ -146,6 +163,8 @@ export default function ActivityCreatePage() {
           images: form.images,
         });
         Taro.showToast({ title: '保存成功', icon: 'success' });
+        Taro.removeStorageSync('editActivityId');
+        setTimeout(() => Taro.navigateBack(), 1500);
       } else {
         const created = await createActivity({
           title: form.title,
@@ -171,9 +190,10 @@ export default function ActivityCreatePage() {
 
         createGroupChat(created.id, form.title, '🎯', user.id);
         Taro.showToast({ title: '发布成功', icon: 'success' });
+        // Reset form and switch to home tab
+        setForm(initialForm);
+        setTimeout(() => Taro.switchTab({ url: '/pages/home/index' }), 1500);
       }
-
-      setTimeout(() => Taro.navigateBack(), 1500);
     } catch {
       Taro.showToast({ title: isEditing ? '保存失败' : '发布失败', icon: 'none' });
     } finally {
@@ -191,44 +211,28 @@ export default function ActivityCreatePage() {
     updateField('time', e.detail.value);
   }
 
+  if (!hasLogin) {
+    return (
+      <View className="create-page">
+        <View className="create-header" style={{ paddingTop: `${statusBarHeight + 24}px` }}>
+          <Text className="create-header-title">发布活动</Text>
+        </View>
+        <View className="create-empty">
+          <Text className="create-empty-emoji">📝</Text>
+          <Text className="create-empty-title">欢迎使用搭搭</Text>
+          <Text className="create-empty-subtitle" onClick={() => Taro.navigateTo({ url: '/pages/auth/index' })}>点击登录</Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View className="create-page">
-      <ScrollView scrollY className="create-scroll">
-        {/* Nav title */}
-        <View className="create-nav">
-          <View className="nav-back" onClick={() => Taro.navigateBack()}>
-            <Text className="nav-back-text">← 返回</Text>
-          </View>
-          <Text className="nav-title">{isEditing ? '编辑活动' : '发布活动'}</Text>
-          <View className="nav-placeholder" />
-        </View>
+      <View className="create-header" style={{ paddingTop: `${statusBarHeight + 24}px` }}>
+        <Text className="create-header-title">{isEditing ? '编辑活动' : '发布活动'}</Text>
+      </View>
 
-        {/* Images */}
-        <View className="field-group">
-          <Text className="field-label">活动图片（最多{MAX_IMAGES}张）</Text>
-          <View className="image-grid">
-            {form.images.map((fileID, idx) => (
-              <View key={fileID} className="image-item">
-                <Image
-                  className="image-thumb"
-                  src={fileID}
-                  mode="aspectFill"
-                  onClick={() => handlePreviewImage(idx)}
-                />
-                <View className="image-remove" onClick={() => handleRemoveImage(idx)}>
-                  <Text className="image-remove-text">×</Text>
-                </View>
-              </View>
-            ))}
-            {form.images.length < MAX_IMAGES && (
-              <View className="image-add" onClick={uploading ? undefined : handleChooseImage}>
-                <Text className="image-add-icon">+</Text>
-                <Text className="image-add-text">{uploading ? '上传中' : '添加图片'}</Text>
-              </View>
-            )}
-          </View>
-        </View>
-
+      <View className="create-scroll">
         {/* Title */}
         <View className="field-group">
           <Text className="field-label">活动标题 *</Text>
@@ -334,7 +338,7 @@ export default function ActivityCreatePage() {
           <Text className="char-counter">{form.requirements.length}/{MAX_REQUIREMENTS_LENGTH}</Text>
         </View>
 
-        {/* Description */}
+        {/* Description + Images */}
         <View className="field-group">
           <Text className="field-label">活动描述</Text>
           <Textarea
@@ -350,8 +354,31 @@ export default function ActivityCreatePage() {
             autoHeight
           />
           <Text className="char-counter">{form.description.length}/{MAX_DESCRIPTION_LENGTH}</Text>
+
+          <Text className="field-label" style={{ marginTop: '24px' }}>活动图片（最多{MAX_IMAGES}张）</Text>
+          <View className="image-grid">
+            {form.images.map((fileID, idx) => (
+              <View key={fileID} className="image-item">
+                <Image
+                  className="image-thumb"
+                  src={fileID}
+                  mode="aspectFill"
+                  onClick={() => handlePreviewImage(idx)}
+                />
+                <View className="image-remove" onClick={() => handleRemoveImage(idx)}>
+                  <Text className="image-remove-text">×</Text>
+                </View>
+              </View>
+            ))}
+            {form.images.length < MAX_IMAGES && (
+              <View className="image-add" onClick={uploading ? undefined : handleChooseImage}>
+                <Text className="image-add-icon">+</Text>
+                <Text className="image-add-text">{uploading ? '上传中' : '添加图片'}</Text>
+              </View>
+            )}
+          </View>
         </View>
-      </ScrollView>
+      </View>
 
       {/* Bottom bar */}
       <View className="bottom-bar">

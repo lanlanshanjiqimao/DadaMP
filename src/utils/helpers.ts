@@ -14,13 +14,23 @@ export function isOrganizer(userId: string, organizerId: string): boolean {
 
 export function getTopTags(reviews: UserReview[]): string[] {
   const freq: Record<string, number> = {};
+  const customTagSet = new Set<string>();
   for (const r of reviews) {
     for (const tag of r.tags) {
       freq[tag] = (freq[tag] || 0) + 1;
     }
+    if (r.customTags) {
+      for (const tag of r.customTags) {
+        customTagSet.add(tag);
+      }
+    }
   }
   return Object.entries(freq)
-    .sort((a, b) => b[1] - a[1])
+    .sort((a, b) => {
+      const aBoost = customTagSet.has(a[0]) ? 1 : 0;
+      const bBoost = customTagSet.has(b[0]) ? 1 : 0;
+      return (b[1] + bBoost) - (a[1] + aBoost);
+    })
     .slice(0, 5)
     .map(([tag]) => tag);
 }

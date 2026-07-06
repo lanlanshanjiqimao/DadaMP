@@ -8,22 +8,24 @@
 // Gradient header
 .header {
   background: $gradient-header;
-  padding: $spacing-lg $spacing-lg $spacing-xl;
+  padding: $spacing-lg $spacing-lg 30px;
   border-radius: 0 0 40px 40px;
   box-shadow: $shadow-header;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
 .greeting {
   font-size: $font-caption;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(45, 52, 54, 0.6);
 }
 
 .app-title {
-  display: block;
-  font-size: $font-h2;
+  font-size: $font-h1;
   font-weight: 700;
-  color: #FFFFFF;
-  margin-top: 4px;
+  color: $color-primary-dark;
 }
 
 // Search bar
@@ -31,17 +33,17 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin: $spacing-md $spacing-lg 0;
+  margin: 30px $spacing-lg 0;
   background-color: rgba(255, 255, 255, 0.9);
   border-radius: $radius-full;
-  border: 1px solid rgba(74, 124, 247, 0.1);
+  border: 1px solid rgba(76, 90, 232, 0.1);
   padding: 0 $spacing-md;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
 .search-input {
   flex: 1;
-  font-size: $font-small;
+  font-size: $font-caption;
   color: $color-text;
   height: 72px;
 }
@@ -55,7 +57,7 @@
 }
 
 .search-clear-text {
-  font-size: $font-small;
+  font-size: $font-caption;
   color: $color-text-muted;
 }
 
@@ -63,7 +65,7 @@
 .filter-bar {
   display: flex;
   flex-direction: row;
-  padding: $spacing-md $spacing-lg $spacing-sm;
+  margin: 30px $spacing-lg 30px;
   gap: $spacing-sm;
 }
 
@@ -71,10 +73,12 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: $spacing-xs $spacing-md;
+  justify-content: center;
+  height: 65px;
+  flex: 1;
   border-radius: $radius-full;
   background-color: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(74, 124, 247, 0.1);
+  border: 1px solid rgba(76, 90, 232, 0.1);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 
   &.active {
@@ -88,7 +92,7 @@
 }
 
 .filter-btn-text {
-  font-size: $font-small;
+  font-size: $font-caption;
   color: $color-text-secondary;
   font-weight: 500;
 
@@ -121,7 +125,7 @@
   padding: $spacing-xs $spacing-md;
   border-radius: $radius-full;
   background-color: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(74, 124, 247, 0.1);
+  border: 1px solid rgba(76, 90, 232, 0.1);
 
   &.selected {
     background-color: $color-primary-bg;
@@ -130,7 +134,7 @@
 }
 
 .filter-option-text {
-  font-size: $font-small;
+  font-size: $font-caption;
   color: $color-text-secondary;
   font-weight: 500;
 
@@ -143,7 +147,7 @@
 // Activity list
 .list {
   flex: 1;
-  padding-top: $spacing-sm;
+  padding-top: 0;
   padding-bottom: calc(110px + env(safe-area-inset-bottom));
 }
 
@@ -174,7 +178,7 @@
 // Two-column grid
 .card-grid {
   overflow: hidden;
-  padding: 0 12px;
+  padding: 0 $spacing-lg $spacing-md;
 }
 
 .card-col {
@@ -184,45 +188,79 @@
 }
 
 .card-col:first-child {
-  padding-right: 6px;
+  padding-right: 8px;
 }
 
 .card-col:last-child {
-  padding-left: 6px;
+  padding-left: 8px;
 }
 
 // Activity card
 .card {
   background: $gradient-card;
   border-radius: $radius-card;
-  padding: $spacing-md;
-  margin-bottom: 12px;
+  margin-bottom: 30px;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
+  overflow: hidden;
+  padding: $spacing-xl;
 }
 
-.card-header {
+.card-cover {
+  position: relative;
+  width: 100%;
+  padding-top: 75%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.card-cover-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+.card-cover-default {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  border-radius: 12px;
 }
 
-.card-emoji {
-  font-size: 44px;
+.card-cover-emoji {
+  font-size: 60px;
+  opacity: 0.6;
 }
 
 .status-badge {
-  padding: 2px $spacing-xs;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
   border-radius: $radius-full;
+}
+
+.status-badge-text {
+  font-size: 22px;
+}
+
+.card-body {
+  padding: $spacing-md 0 0;
 }
 
 .card-title {
   display: block;
   font-size: $font-caption;
-  font-weight: 600;
+  font-weight: 700;
   color: $color-text;
-  margin-top: $spacing-xs;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -231,9 +269,9 @@
 .card-tags {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .card-category {
@@ -243,44 +281,87 @@
 }
 
 .card-category-text {
-  font-size: 18px;
+  font-size: 22px;
   color: $color-primary;
   font-weight: 600;
 }
 
+.card-time-tag {
+  padding: 2px 8px;
+  border-radius: $radius-full;
+  background-color: $color-green-bg;
+}
+
+.card-time-tag-text {
+  font-size: 22px;
+  color: $color-green;
+  font-weight: 600;
+}
+
+.card-info-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
+
 .card-info {
+  font-size: 22px;
+  color: $color-text;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  margin-right: $spacing-xs;
+}
+
+.card-info-sub {
   display: block;
-  font-size: $font-small;
-  color: $color-text-secondary;
+  font-size: 22px;
+  color: $color-text;
   margin-top: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.card-info-sub {
-  display: block;
-  font-size: $font-small;
-  color: $color-text-muted;
+.card-cost {
+  font-size: 22px;
+  color: $color-text;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.card-divider {
+  height: 1px;
+  background-color: $color-border;
+  margin: $spacing-xs 0;
+}
+
+.card-organizer {
+  font-size: 18px;
+  color: $color-text-secondary;
+}
+
+.card-organizer-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-organizer-name {
+  font-size: 22px;
+  color: $color-text;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  flex: 1;
 }
 
-.card-footer {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  margin-top: $spacing-xs;
-}
-
-.card-people {
-  font-size: $font-small;
-  color: $color-text-muted;
-}
-
-.card-cost {
-  font-size: $font-small;
-  color: $color-primary;
-  font-weight: 600;
+.card-organizer-count {
+  font-size: 22px;
+  color: $color-text;
+  flex-shrink: 0;
 }

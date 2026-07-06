@@ -33,6 +33,7 @@ export interface Activity {
   comments: Comment[];
   favorited?: boolean; // deprecated, kept for migration
   reviewedUserIds: Record<string, string[]>;
+  removedMemberIds?: string[];
   images?: string[];
   createdAt: string;
 }

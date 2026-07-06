@@ -3,8 +3,16 @@
   box-sizing: border-box;
   min-height: 100vh;
   background-color: $color-bg-messages;
-  display: flex;
-  flex-direction: column;
+}
+
+// Fixed top section (header + activity card + dissolved banner)
+.chat-top-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background-color: $color-bg-messages;
 }
 
 .chat-header {
@@ -146,7 +154,6 @@
 }
 
 .empty-chat {
-  flex: 1;
   align-items: center;
   justify-content: center;
   padding-top: 300px;
@@ -158,12 +165,11 @@
 }
 
 .chat-messages {
-  flex: 1;
   width: 100%;
   box-sizing: border-box;
-  height: calc(100vh - 120px);
   padding: $spacing-md;
-  padding-bottom: 100px;
+  padding-top: calc(#{$spacing-md} + env(safe-area-inset-top) + 50px);
+  padding-bottom: calc(#{$spacing-lg} + 60px + env(safe-area-inset-bottom));
 }
 
 .chat-empty {
@@ -221,7 +227,7 @@
   }
 
   &.system {
-    background-color: $color-bg;
+    background-color: $color-card;
     align-self: center;
   }
 }
@@ -273,8 +279,13 @@
   color: $color-text-secondary;
 }
 
-// Input bar
+// Fixed input bar
 .input-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
   width: 100%;
   box-sizing: border-box;
   display: flex;
@@ -282,18 +293,13 @@
   align-items: center;
   padding: $spacing-sm $spacing-md;
   padding-bottom: calc(#{$spacing-sm} + env(safe-area-inset-bottom));
-  background-color: #FFFFFF;
+  background-color: $color-card;
   border-top: 1px solid $color-border;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
 }
 
 .chat-input {
   flex: 1;
-  background-color: $color-bg;
+  background-color: $color-card;
   border: 1px solid $color-border;
   border-radius: $radius-input;
   padding: $spacing-sm $spacing-md;
@@ -368,7 +374,7 @@
   flex: 1;
   padding: $spacing-md 0;
   border-radius: $radius-button;
-  background-color: $color-bg;
+  background-color: $color-card;
   border: 1px solid $color-border;
   align-items: center;
 }

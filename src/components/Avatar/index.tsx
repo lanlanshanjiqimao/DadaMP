@@ -4,10 +4,10 @@ import './index.scss';
 
 interface AvatarProps {
   avatarUrl?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
 }
 
-const SIZE_MAP = { sm: 32, md: 48, lg: 64 };
+const SIZE_MAP = { xs: 24, sm: 32, md: 48, lg: 64 };
 
 export default function Avatar({ avatarUrl, size = 'md' }: AvatarProps) {
   const px = SIZE_MAP[size];

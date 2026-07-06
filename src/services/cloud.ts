@@ -133,6 +133,26 @@ export async function callFunction<T = any>(name: string, data?: Record<string, 
   return res.result as T;
 }
 
+/** Check text content for security violations */
+export async function checkContent(text: string, scene: number = 2): Promise<boolean> {
+  if (!text || !text.trim()) return true;
+  try {
+    const res = await Taro.cloud.callFunction({
+      name: 'contentCheck',
+      data: { content: text, scene },
+    });
+    const result = res.result as any;
+    if (!result?.success) {
+      Taro.showToast({ title: result?.message || '内容违规，请修改', icon: 'none' });
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.warn('contentCheck failed:', e);
+    return true;
+  }
+}
+
 /** Join an activity via cloud function (atomic push + inc) */
 export async function joinActivity(activityId: string, userId: string): Promise<boolean> {
   try {

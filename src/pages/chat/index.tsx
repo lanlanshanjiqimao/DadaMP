@@ -1,6 +1,6 @@
-import { View, Text, Input, ScrollView } from '@tarojs/components';
+import { View, Text, Input } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useChat } from '../../contexts/ChatContext';
 import { useActivities } from '../../contexts/ActivityContext';
@@ -103,14 +103,14 @@ export default function ChatPage() {
     }
   }, [conversation?.id, conversation?.messages?.length, user?.id]);
 
-  // Auto-scroll to bottom on new messages
-  const scrollRef = useRef('');
+  // Auto-scroll to bottom using page scroll (reliable native API)
   useEffect(() => {
     if (conversation?.messages?.length) {
-      const lastMsg = conversation.messages[conversation.messages.length - 1];
-      scrollRef.current = `msg-${lastMsg.id}`;
+      setTimeout(() => {
+        Taro.pageScrollTo({ scrollTop: 999999, duration: 0 });
+      }, 100);
     }
-  }, [conversation?.messages?.length]);
+  }, [conversation?.messages?.length, resolvedConvId]);
 
   async function handleSend() {
     if (!inputText.trim() || !user || !resolvedConvId) return;
@@ -180,17 +180,52 @@ export default function ChatPage() {
 
   return (
     <View className="chat-page">
-      {/* Chat header */}
-      <View className="chat-header">
-        {conversation.type === 'direct' && otherUserId && (
-          <View className="chat-header-avatar" onClick={() => handleAvatarPress(otherUserId)}>
-            <Avatar avatarUrl={otherAvatarUrl} size="sm" />
+      {/* Fixed top section */}
+      <View className="chat-top-fixed">
+        <View className="chat-header">
+          {conversation.type === 'direct' && otherUserId && (
+            <View className="chat-header-avatar" onClick={() => handleAvatarPress(otherUserId)}>
+              <Avatar avatarUrl={otherAvatarUrl} size="sm" />
+            </View>
+          )}
+          <Text className="chat-header-title">{chatTitle}</Text>
+          {conversation.type === 'direct' && otherUserId && (
+            <View className="chat-header-menu" onClick={() => setShowMenu(!showMenu)}>
+              <Text className="chat-header-menu-text">···</Text>
+            </View>
+          )}
+        </View>
+
+        {groupActivity && (
+          <View
+            className="activity-info-card"
+            onClick={() => Taro.navigateTo({ url: `/pages/activity-detail/index?id=${groupActivity.id}` })}
+          >
+            <Text className="activity-info-emoji">{groupActivity.emoji}</Text>
+            <View className="activity-info-content">
+              <Text className="activity-info-title">{groupActivity.title}</Text>
+              <View className="activity-info-meta">
+                <Text className="activity-info-meta-text">📅 {groupActivity.date} {groupActivity.time}</Text>
+                <Text className="activity-info-meta-text">📍 {groupActivity.location}</Text>
+              </View>
+            </View>
+            <Text className="activity-info-arrow">›</Text>
           </View>
         )}
-        <Text className="chat-header-title">{chatTitle}</Text>
-        {conversation.type === 'direct' && otherUserId && (
-          <View className="chat-header-menu" onClick={() => setShowMenu(!showMenu)}>
-            <Text className="chat-header-menu-text">···</Text>
+
+        {isDissolved && (
+          <View className="dissolved-banner">
+            <Text className="dissolved-text">群聊已解散，无法发送消息</Text>
+          </View>
+        )}
+        {isBlockedByMe && (
+          <View className="dissolved-banner">
+            <Text className="dissolved-text">你已拉黑该用户，无法发送消息</Text>
+          </View>
+        )}
+        {!isBlockedByMe && isBlockedByOther && (
+          <View className="dissolved-banner">
+            <Text className="dissolved-text">对方已拉黑你，无法发送消息</Text>
           </View>
         )}
       </View>
@@ -212,48 +247,8 @@ export default function ChatPage() {
         </View>
       )}
 
-      {/* Group activity info card */}
-      {groupActivity && (
-        <View
-          className="activity-info-card"
-          onClick={() => Taro.navigateTo({ url: `/pages/activity-detail/index?id=${groupActivity.id}` })}
-        >
-          <Text className="activity-info-emoji">{groupActivity.emoji}</Text>
-          <View className="activity-info-content">
-            <Text className="activity-info-title">{groupActivity.title}</Text>
-            <View className="activity-info-meta">
-              <Text className="activity-info-meta-text">📅 {groupActivity.date} {groupActivity.time}</Text>
-              <Text className="activity-info-meta-text">📍 {groupActivity.location}</Text>
-            </View>
-          </View>
-          <Text className="activity-info-arrow">›</Text>
-        </View>
-      )}
-
-      {isDissolved && (
-        <View className="dissolved-banner">
-          <Text className="dissolved-text">群聊已解散，无法发送消息</Text>
-        </View>
-      )}
-
-      {isBlockedByMe && (
-        <View className="dissolved-banner">
-          <Text className="dissolved-text">你已拉黑该用户，无法发送消息</Text>
-        </View>
-      )}
-
-      {!isBlockedByMe && isBlockedByOther && (
-        <View className="dissolved-banner">
-          <Text className="dissolved-text">对方已拉黑你，无法发送消息</Text>
-        </View>
-      )}
-
-      <ScrollView
-        scrollY
-        className="chat-messages"
-        scrollIntoView={scrollRef.current}
-        scrollWithAnimation
-      >
+      {/* Messages — regular View, page scroll handles scrolling */}
+      <View className="chat-messages">
         {conversation.messages.length === 0 ? (
           <View className="chat-empty">
             <Text className="chat-empty-text">开始聊天吧 👋</Text>
@@ -266,7 +261,7 @@ export default function ChatPage() {
               ? otherAvatarUrl
               : sender?.avatarUrl;
             return (
-              <View key={msg.id} id={`msg-${msg.id}`} className={`msg-row ${isMine ? 'mine' : ''}`}>
+              <View key={msg.id} className={`msg-row ${isMine ? 'mine' : ''}`}>
                 {!isMine && msg.type !== 'system' && (
                   <View className="msg-avatar" onClick={() => handleAvatarPress(msg.senderId)}>
                     <Avatar avatarUrl={avatarUrl} size="sm" />
@@ -298,9 +293,9 @@ export default function ChatPage() {
             );
           })
         )}
-      </ScrollView>
+      </View>
 
-      {/* Input bar */}
+      {/* Fixed input bar */}
       {!isDissolved && !isBlocked && (
         <View className="input-bar">
           <Input

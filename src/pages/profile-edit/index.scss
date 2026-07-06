@@ -15,19 +15,19 @@
 
 .nav-back-text {
   font-size: $font-caption;
-  color: rgba(255, 255, 255, 0.8);
+  color: $color-text;
 }
 
 .nav-title {
   font-size: $font-body;
   font-weight: 600;
-  color: #FFFFFF;
+  color: $color-text;
 }
 
 .nav-save-text {
   font-size: $font-body;
   font-weight: 700;
-  color: #FFFFFF;
+  color: $color-text;
 }
 
 .edit-scroll {

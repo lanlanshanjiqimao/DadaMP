@@ -9,8 +9,8 @@
     "css": "sass"
   },
   "scripts": {
-    "build:weapp": "taro build --type weapp",
-    "dev:weapp": "taro build --type weapp --watch"
+    "build:weapp": "rm -rf dist && taro build --type weapp",
+    "dev:weapp": "rm -rf dist && taro build --type weapp --watch"
   },
   "browserslist": [
     "last 3 versions",

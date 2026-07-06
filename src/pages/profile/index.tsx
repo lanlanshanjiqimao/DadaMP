@@ -1,11 +1,12 @@
 import { View, Text } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useDidShow } from '@tarojs/taro';
 import { useState, useMemo } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useActivities } from '../../contexts/ActivityContext';
 import { ActivityStatus } from '../../constants/status';
 import Avatar from '../../components/Avatar';
 import { getTopTags } from '../../utils/helpers';
+import { getStatusBarHeight } from '../../hooks/useStatusBarHeight';
 import './index.scss';
 
 function renderStars(rating: number) {
@@ -21,8 +22,14 @@ type ProfileTab = (typeof TABS)[number];
 export default function ProfilePage() {
   const { user, logout } = useAuth();
   const { activities } = useActivities();
+  const statusBarHeight = getStatusBarHeight();
   const [activeTab, setActiveTab] = useState<ProfileTab>('我参加的');
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [hasLogin, setHasLogin] = useState(!!user);
+
+  useDidShow(() => {
+    setHasLogin(!!user || !!Taro.getStorageSync('currentUserId'));
+  });
 
   const topTags = useMemo(() => getTopTags(user?.reviews ?? []), [user?.reviews]);
   const avgRating = useMemo(() => {
@@ -63,13 +70,16 @@ export default function ProfilePage() {
     logout();
   }
 
-  if (!user) {
+  if (!hasLogin) {
     return (
       <View className="profile-page">
-        <Text className="page-title">我的</Text>
-        <View className="empty" style={{ paddingTop: '200px', alignItems: 'center' }}>
-          <Text className="empty-title">请先登录</Text>
-          <Text className="empty-subtitle" style={{ color: '#4A7CF7', marginTop: '16px' }} onClick={() => Taro.navigateTo({ url: '/pages/auth/index' })}>点击登录</Text>
+        <View className="profile-header" style={{ paddingTop: `${statusBarHeight + 24}px` }}>
+          <Text className="profile-name">我的</Text>
+        </View>
+        <View className="empty">
+          <Text className="empty-emoji">🍻</Text>
+          <Text className="empty-title">欢迎使用搭搭</Text>
+          <Text className="empty-subtitle" onClick={() => Taro.navigateTo({ url: '/pages/auth/index' })}>点击登录</Text>
         </View>
       </View>
     );
@@ -77,10 +87,8 @@ export default function ProfilePage() {
 
   return (
     <View className="profile-page">
-        <Text className="page-title">我的</Text>
-
         {/* Profile header */}
-        <View className="profile-header">
+        <View className="profile-header" style={{ paddingTop: `${statusBarHeight + 24}px` }}>
           <Avatar avatarUrl={user.avatarUrl} size="lg" />
           <View className="profile-info">
             <Text className="profile-name">{user.name}</Text>
@@ -158,7 +166,10 @@ export default function ProfilePage() {
           ))
         )}
 
-        {/* Logout */}
+        {/* Privacy & Logout */}
+        <View className="profile-footer">
+          <Text className="profile-footer-link" onClick={() => Taro.navigateTo({ url: '/pages/privacy/index' })}>隐私政策</Text>
+        </View>
         {!showLogoutConfirm ? (
           <View className="logout-btn" onClick={() => setShowLogoutConfirm(true)}>
             <Text className="logout-text">退出登录</Text>

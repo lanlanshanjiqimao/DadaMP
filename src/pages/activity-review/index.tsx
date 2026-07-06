@@ -1,11 +1,15 @@
-import { View, Text, Input, ScrollView } from '@tarojs/components';
+import { View, Text, Textarea } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useActivities } from '../../contexts/ActivityContext';
-import { REVIEW_TAG_PRESETS, MAX_TAGS_PER_REVIEW, MAX_TAG_LENGTH, tagDisplayLength } from '../../constants/reviewTags';
+import { getPresetTags, shuffleTags, TAG_OPTIONS_DISPLAY_COUNT, MAX_TAGS_PER_REVIEW } from '../../constants/reviewTags';
+import { getCustomTags, addCustomTag } from '../../utils/customTagLibrary';
 import Avatar from '../../components/Avatar';
 import './index.scss';
+
+const MAX_CONTENT_LENGTH = 30;
+const MAX_CUSTOM_TAG_LENGTH = 5;
 
 export default function ActivityReviewPage() {
   const router = useRouter();
@@ -15,27 +19,48 @@ export default function ActivityReviewPage() {
 
   const activity = activities.find((a) => a.id === activityId);
   const otherMembers = useMemo(
-    () => activity?.memberIds.filter((m) => m !== user?.id) ?? [],
+    () => (activity?.memberIds || []).filter((m) => m !== user?.id),
     [activity, user],
   );
 
   const [currentMemberIdx, setCurrentMemberIdx] = useState(0);
   const [rating, setRating] = useState(5);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [customTagInput, setCustomTagInput] = useState('');
-  const [content, setContent] = useState('');
   const [reviewedIds, setReviewedIds] = useState<string[]>([]);
   const [currentMemberInfo, setCurrentMemberInfo] = useState<any>(null);
+  const [displayedTagOptions, setDisplayedTagOptions] = useState<string[]>([]);
+  const [tagInputValue, setTagInputValue] = useState('');
+
+  // Use refs for text inputs to avoid controlled-input IME issues
+  const tagInputRef = useRef('');
+  const contentRef = useRef('');
+  const [tagInputKey, setTagInputKey] = useState(0);
+  const [contentKey, setContentKey] = useState(0);
 
   const category = activity?.category ?? '其他';
-  const tagPresets = REVIEW_TAG_PRESETS[category] ?? REVIEW_TAG_PRESETS['其他'];
   const currentMemberId = otherMembers[currentMemberIdx];
 
   useEffect(() => {
     if (currentMemberId) {
       getUserById(currentMemberId).then((u) => setCurrentMemberInfo(u));
     }
-  }, [currentMemberId]);
+  }, [currentMemberIdx]);
+
+  function refreshTagOptions() {
+    const presets = getPresetTags(category, rating);
+    const custom = getCustomTags(category);
+    const allOptions = [...custom, ...presets.filter((t) => !custom.includes(t))];
+    const shuffled = shuffleTags(allOptions).slice(0, TAG_OPTIONS_DISPLAY_COUNT);
+    setDisplayedTagOptions(shuffled);
+  }
+
+  useEffect(() => {
+    refreshTagOptions();
+    const presets = getPresetTags(category, rating);
+    const custom = getCustomTags(category);
+    const validTags = new Set([...presets, ...custom]);
+    setSelectedTags((prev) => prev.filter((t) => validTags.has(t)));
+  }, [category, rating]);
 
   function toggleTag(tag: string) {
     setSelectedTags((prev) => {
@@ -46,12 +71,16 @@ export default function ActivityReviewPage() {
   }
 
   function handleAddCustomTag() {
-    const trimmed = customTagInput.trim();
-    if (!trimmed || tagDisplayLength(trimmed) > MAX_TAG_LENGTH) return;
+    const trimmed = tagInputRef.current.trim();
+    if (!trimmed || trimmed.length > MAX_CUSTOM_TAG_LENGTH) return;
     if (selectedTags.includes(trimmed)) return;
     if (selectedTags.length >= MAX_TAGS_PER_REVIEW) return;
     setSelectedTags((prev) => [...prev, trimmed]);
-    setCustomTagInput('');
+    addCustomTag(category, trimmed);
+    tagInputRef.current = '';
+    setTagInputKey((k) => k + 1);
+    setTagInputValue('');
+    refreshTagOptions();
   }
 
   function handleRemoveTag(tag: string) {
@@ -60,11 +89,17 @@ export default function ActivityReviewPage() {
 
   async function handleSubmitReview() {
     if (!currentMemberId || !activityId || !user) return;
+
+    const presetSet = new Set(getPresetTags(category, rating));
+    const customTagsInSelection = selectedTags.filter((t) => !presetSet.has(t));
+    const content = contentRef.current.trim();
+
     addReview({
       activityId,
       revieweeId: currentMemberId,
       rating,
       tags: selectedTags,
+      customTags: customTagsInSelection,
       content,
     });
     const newReviewedIds = [...reviewedIds, currentMemberId];
@@ -74,8 +109,11 @@ export default function ActivityReviewPage() {
       setCurrentMemberIdx((prev) => prev + 1);
       setRating(5);
       setSelectedTags([]);
-      setCustomTagInput('');
-      setContent('');
+      tagInputRef.current = '';
+      setTagInputKey((k) => k + 1);
+      setTagInputValue('');
+      contentRef.current = '';
+      setContentKey((k) => k + 1);
       setCurrentMemberInfo(null);
     } else {
       markReviewed(activityId, user.id, newReviewedIds);
@@ -157,9 +195,9 @@ export default function ActivityReviewPage() {
             </View>
           )}
 
-          {/* Preset tags */}
+          {/* Tag options */}
           <View className="tag-row">
-            {tagPresets.map((tag) => (
+            {displayedTagOptions.map((tag) => (
               <View
                 key={tag}
                 className={`tag-pill ${selectedTags.includes(tag) ? 'selected' : ''}`}
@@ -172,15 +210,20 @@ export default function ActivityReviewPage() {
 
           {/* Custom tag input */}
           <View className="custom-tag-row">
-            <Input
+            <Textarea
+              key={tagInputKey}
               className="custom-tag-input"
-              value={customTagInput}
-              onInput={(e) => setCustomTagInput(e.detail.value)}
-              placeholder="自定义标签"
-              maxlength={7}
+              onInput={(e) => {
+                tagInputRef.current = e.detail.value;
+                setTagInputValue(e.detail.value);
+              }}
+              placeholder={`自定义标签（最多${MAX_CUSTOM_TAG_LENGTH}字）`}
+              maxlength={20}
+              autoHeight
+              style={{ height: '60px', minHeight: '60px' }}
             />
             <View
-              className={`custom-tag-add ${customTagInput.trim() && selectedTags.length < MAX_TAGS_PER_REVIEW ? 'active' : ''}`}
+              className={`custom-tag-add ${tagInputValue.trim() && tagInputValue.trim().length <= MAX_CUSTOM_TAG_LENGTH ? 'active' : ''}`}
               onClick={handleAddCustomTag}
             >
               <Text className="custom-tag-add-text">添加</Text>
@@ -190,23 +233,16 @@ export default function ActivityReviewPage() {
 
         {/* Content */}
         <View className="content-section">
-          <Text className="section-label">评价内容</Text>
-          <View className="content-input-wrap">
-            <Text
-              className={`content-display ${!content ? 'placeholder' : ''}`}
-              onClick={() => Taro.showModal({
-                title: '输入评价',
-                editable: true,
-                placeholderText: '说点什么...',
-                content,
-                success: (res) => {
-                  if (res.confirm) setContent(res.content || '');
-                },
-              })}
-            >
-              {content || '点击输入评价内容...'}
-            </Text>
-          </View>
+          <Text className="section-label">评价内容（最多{MAX_CONTENT_LENGTH}字）</Text>
+          <Textarea
+            key={contentKey}
+            className="content-textarea"
+            onInput={(e) => { contentRef.current = e.detail.value; }}
+            placeholder="说点什么..."
+            maxlength={MAX_CONTENT_LENGTH}
+            autoHeight
+            style={{ minHeight: '80px' }}
+          />
         </View>
 
         {/* Submit */}

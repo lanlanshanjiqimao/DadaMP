@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useChat } from '../../contexts/ChatContext';
 import * as cloud from '../../services/cloud';
+import { checkContent } from '../../services/cloud';
 import Avatar from '../../components/Avatar';
 import './index.scss';
 
@@ -15,6 +16,7 @@ export default function AuthPage() {
   const [nickname, setNickname] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [privacyAgreed, setPrivacyAgreed] = useState(false);
 
   async function getOpenid(): Promise<string | null> {
     try {
@@ -28,6 +30,10 @@ export default function AuthPage() {
   }
 
   async function handleWechatLogin() {
+    if (!privacyAgreed) {
+      Taro.showToast({ title: '请先同意隐私政策', icon: 'none' });
+      return;
+    }
     setLoading(true);
     setError('');
     try {
@@ -56,9 +62,17 @@ export default function AuthPage() {
       setError('请输入昵称');
       return;
     }
+    if (!privacyAgreed) {
+      Taro.showToast({ title: '请先同意隐私政策', icon: 'none' });
+      return;
+    }
     setLoading(true);
     setError('');
     try {
+      if (!(await checkContent(nickname.trim(), 1))) {
+        setLoading(false);
+        return;
+      }
       // Check nickname uniqueness
       const existing = await cloud.query('users', { name: nickname.trim() }, { limit: 1 });
       if (existing.length > 0) {
@@ -120,6 +134,13 @@ export default function AuthPage() {
           >
             完成注册
           </Button>
+          <View className="auth-privacy" onClick={() => setPrivacyAgreed(!privacyAgreed)}>
+            <View className={`auth-privacy-check ${privacyAgreed ? 'checked' : ''}`}>
+              {privacyAgreed && <Text className="auth-privacy-check-icon">✓</Text>}
+            </View>
+            <Text className="auth-privacy-text">我已阅读并同意</Text>
+            <Text className="auth-privacy-link" onClick={(e) => { e.stopPropagation(); Taro.navigateTo({ url: '/pages/privacy/index' }); }}>《隐私政策》</Text>
+          </View>
           {error ? <Text className="auth-error">{error}</Text> : null}
         </View>
       </View>
@@ -145,6 +166,13 @@ export default function AuthPage() {
         >
           微信一键登录
         </Button>
+        <View className="auth-privacy" onClick={() => setPrivacyAgreed(!privacyAgreed)}>
+          <View className={`auth-privacy-check ${privacyAgreed ? 'checked' : ''}`}>
+            {privacyAgreed && <Text className="auth-privacy-check-icon">✓</Text>}
+          </View>
+          <Text className="auth-privacy-text">我已阅读并同意</Text>
+          <Text className="auth-privacy-link" onClick={(e) => { e.stopPropagation(); Taro.navigateTo({ url: '/pages/privacy/index' }); }}>《隐私政策》</Text>
+        </View>
         {error ? <Text className="auth-error">{error}</Text> : null}
       </View>
     </View>

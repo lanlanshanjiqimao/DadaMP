@@ -38,7 +38,7 @@
   padding: $spacing-lg;
   margin-bottom: $spacing-xl;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
 }
 
 .member-info {
@@ -162,7 +162,7 @@
 .custom-tag-row {
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   gap: $spacing-sm;
 }
 
@@ -170,11 +170,12 @@
   flex: 1;
   font-size: $font-small;
   color: $color-text;
-  height: 72px;
   background-color: $color-card;
   border: 1px solid $color-border;
-  border-radius: $radius-full;
-  padding: 0 $spacing-md;
+  border-radius: $radius-input;
+  padding: $spacing-sm $spacing-md;
+  box-sizing: border-box;
+  width: 0;
 }
 
 .custom-tag-add {
@@ -201,23 +202,15 @@
   margin-bottom: $spacing-xl;
 }
 
-.content-input-wrap {
+.content-textarea {
+  font-size: $font-small;
+  color: $color-text;
   background-color: $color-card;
   border: 1px solid $color-border;
   border-radius: $radius-input;
-  padding: $spacing-md;
-  min-height: 120px;
+  padding: $spacing-sm $spacing-md;
   box-sizing: border-box;
-}
-
-.content-display {
-  font-size: $font-caption;
-  color: $color-text;
-  line-height: 1.6;
-
-  &.placeholder {
-    color: $color-text-muted;
-  }
+  width: 100%;
 }
 
 .submit-area {

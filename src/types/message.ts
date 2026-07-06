@@ -23,6 +23,7 @@ export interface Conversation {
   participantIds: string[];
   activityId?: string;
   dissolved?: boolean;
+  deletedBy?: string[];
   online?: boolean;
   messages: Message[];
 }

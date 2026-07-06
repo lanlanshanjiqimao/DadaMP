@@ -8,7 +8,7 @@
   display: block;
   font-size: $font-h1;
   font-weight: 700;
-  color: #FFFFFF;
+  color: $color-primary-dark;
   padding: $spacing-lg $spacing-lg 0;
   background: $gradient-header;
 }
@@ -16,7 +16,7 @@
 .profile-header {
   display: flex;
   flex-direction: row;
-  padding: $spacing-md $spacing-lg $spacing-xl;
+  padding: $spacing-lg $spacing-lg 30px;
   align-items: center;
   background: $gradient-header;
   border-radius: 0 0 40px 40px;
@@ -26,7 +26,7 @@
 .avatar {
   margin-right: $spacing-md;
   flex-shrink: 0;
-  border: 3px solid rgba(255, 255, 255, 0.6);
+  border: 3px solid rgba(45, 52, 54, 0.2);
   border-radius: 50%;
   overflow: hidden;
 }
@@ -39,13 +39,13 @@
   display: block;
   font-size: $font-h3;
   font-weight: 700;
-  color: #FFFFFF;
+  color: $color-primary-dark;
 }
 
 .profile-bio {
   display: block;
   font-size: $font-small;
-  color: rgba(255, 255, 255, 0.8);
+  color: $color-text-secondary;
   margin-top: 4px;
 }
 
@@ -63,26 +63,26 @@
   display: block;
   font-size: $font-h3;
   font-weight: 700;
-  color: #FFFFFF;
+  color: $color-primary-dark;
 }
 
 .stat-label {
   display: block;
   font-size: $font-small;
-  color: rgba(255, 255, 255, 0.7);
+  color: $color-text-secondary;
 }
 
 .edit-btn {
   padding: $spacing-sm $spacing-md;
   border-radius: $radius-full;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  background-color: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(45, 52, 54, 0.2);
+  background-color: rgba(45, 52, 54, 0.05);
   flex-shrink: 0;
 }
 
 .edit-btn-text {
   font-size: $font-small;
-  color: #FFFFFF;
+  color: $color-primary-dark;
   font-weight: 600;
 }
 
@@ -98,7 +98,7 @@
   padding: 4px $spacing-md;
   border-radius: $radius-full;
   background-color: $color-primary-bg;
-  border: 1px solid rgba(74, 124, 247, 0.15);
+  border: 1px solid rgba(76, 90, 232, 0.15);
 }
 
 .profile-tag-text {
@@ -153,7 +153,7 @@
   display: flex;
   flex-direction: row;
   margin: 0 $spacing-lg $spacing-md;
-  background-color: rgba(74, 124, 247, 0.06);
+  background-color: rgba(76, 90, 232, 0.06);
   border-radius: $radius-button;
   padding: 6px;
 }
@@ -191,7 +191,7 @@
   padding: $spacing-md;
   margin: 0 $spacing-lg $spacing-sm;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
 }
 
 .card-emoji {
@@ -219,11 +219,42 @@
 }
 
 .empty {
-  padding: 80px 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  padding-top: 160px;
+}
+
+.empty-emoji {
+  font-size: 96px;
+  margin-bottom: $spacing-md;
+}
+
+.empty-title {
+  font-size: $font-h3;
+  font-weight: 600;
+  color: $color-text;
+  margin-bottom: 8px;
+}
+
+.empty-subtitle {
+  font-size: $font-caption;
+  color: $color-text-muted;
 }
 
 .empty-text {
+  font-size: $font-caption;
+  color: $color-text-muted;
+}
+
+.profile-footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  margin-top: $spacing-xl;
+}
+
+.profile-footer-link {
   font-size: $font-caption;
   color: $color-text-muted;
 }
@@ -272,7 +303,7 @@
   flex: 1;
   padding: $spacing-md 0;
   border-radius: $radius-button;
-  background-color: $color-bg;
+  background-color: $color-card;
   border: 1px solid $color-border;
   align-items: center;
 }

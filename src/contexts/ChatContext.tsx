@@ -1,4 +1,4 @@
-import { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useReducer, useEffect, useRef, ReactNode } from 'react';
 import Taro from '@tarojs/taro';
 import { Conversation, Message } from '../types/message';
 import { User } from '../types/user';
@@ -12,7 +12,9 @@ type Action =
   | { type: 'SET_CONVERSATIONS'; payload: Conversation[] }
   | { type: 'ADD_CONVERSATION'; payload: Conversation }
   | { type: 'UPDATE_CONVERSATION'; payload: Conversation }
-  | { type: 'REMOVE_CONVERSATION'; payload: string };
+  | { type: 'REMOVE_CONVERSATION'; payload: string }
+  | { type: 'APPEND_MESSAGE'; payload: { conversationId: string; message: Message } }
+  | { type: 'REMOVE_MESSAGE'; payload: { conversationId: string; messageId: string } };
 
 const initialState: ChatState = {
   conversations: [],
@@ -35,6 +37,22 @@ function chatReducer(state: ChatState, action: Action): ChatState {
     case 'REMOVE_CONVERSATION':
       return {
         conversations: state.conversations.filter((c) => c.id !== action.payload),
+      };
+    case 'APPEND_MESSAGE':
+      return {
+        conversations: state.conversations.map((c) =>
+          c.id === action.payload.conversationId
+            ? { ...c, messages: [...c.messages, action.payload.message], lastMessage: action.payload.message.content, lastMessageTime: action.payload.message.createdAt }
+            : c,
+        ),
+      };
+    case 'REMOVE_MESSAGE':
+      return {
+        conversations: state.conversations.map((c) =>
+          c.id === action.payload.conversationId
+            ? { ...c, messages: c.messages.filter((m) => m.id !== action.payload.messageId) }
+            : c,
+        ),
       };
     default:
       return state;
@@ -77,17 +95,11 @@ const ChatContext = createContext<ChatContextValue | null>(null);
 
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(chatReducer, initialState);
+  // In-flight deletes: prevents race where refresh runs before cloud function completes
+  const pendingDeleteIds = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     refresh();
-
-    const watcher = cloud.watchCollection(
-      'conversations',
-      {},
-      () => { refresh(); },
-    );
-
-    return () => { watcher.close(); };
   }, []);
 
   async function refresh() {
@@ -102,8 +114,21 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         limit: 50,
       });
 
+      // Filter out: (1) cloud-deleted by current user, (2) in-flight pending deletes
+      const visible = conversations.filter((c) =>
+        !(c.deletedBy || []).includes(storedUserId) && !pendingDeleteIds.current.has(c.id),
+      );
+
+      // Clean up pendingDeleteIds for conversations confirmed deleted in cloud
+      for (const id of pendingDeleteIds.current) {
+        const conv = conversations.find((c) => c.id === id);
+        if (conv && (conv.deletedBy || []).includes(storedUserId)) {
+          pendingDeleteIds.current.delete(id);
+        }
+      }
+
       const convsWithMessages = await Promise.all(
-        conversations.map(async (conv) => {
+        visible.map(async (conv) => {
           try {
             const messages = await cloud.query<Message>('messages', {
               conversationId: conv.id,
@@ -134,26 +159,24 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       createdAt: now,
     };
 
-    const conv = state.conversations.find((c) => c.id === conversationId);
-    if (conv) {
-      dispatch({
-        type: 'UPDATE_CONVERSATION',
-        payload: {
-          ...conv,
-          lastMessage: content,
-          lastMessageTime: now,
-          lastReadAt: now,
-          messages: [...conv.messages, msg],
-        },
-      });
-    }
+    // Optimistic update: append message immediately via reducer (no stale state issue)
+    dispatch({ type: 'APPEND_MESSAGE', payload: { conversationId, message: msg } });
 
-    cloud.addDoc('messages', { ...msg, conversationId }).catch((e) => console.warn('sendMessage addDoc failed:', e));
-    cloud.updateDoc('conversations', conversationId, {
-      lastMessage: content,
-      lastMessageTime: now,
-      lastReadAt: now,
-    }).catch((e) => console.warn('sendMessage updateDoc failed:', e));
+    // Content check + cloud write (non-blocking)
+    cloud.checkContent(content, 2).then((ok) => {
+      if (!ok) {
+        // Content risky: remove the message
+        dispatch({ type: 'REMOVE_MESSAGE', payload: { conversationId, messageId: msg.id } });
+        return;
+      }
+      // Content safe: persist to cloud
+      cloud.addDoc('messages', { ...msg, conversationId }).catch((e) => console.warn('sendMessage addDoc failed:', e));
+      cloud.updateDoc('conversations', conversationId, {
+        lastMessage: content,
+        lastMessageTime: now,
+        lastReadAt: now,
+      }).catch((e) => console.warn('sendMessage updateDoc failed:', e));
+    });
   }
 
   async function markRead(conversationId: string) {
@@ -183,6 +206,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
       const cloudConv = await cloud.getDoc<Conversation>('conversations', convId);
       if (cloudConv) {
+        // Re-entering a previously deleted conversation: remove user from deletedBy
+        const storedUserId = Taro.getStorageSync('currentUserId');
+        if ((cloudConv.deletedBy || []).includes(storedUserId)) {
+          const updatedDeletedBy = (cloudConv.deletedBy || []).filter((id) => id !== storedUserId);
+          await cloud.updateDoc('conversations', convId, { deletedBy: updatedDeletedBy });
+          cloudConv.deletedBy = updatedDeletedBy;
+        }
+        pendingDeleteIds.current.delete(convId);
         const messages = await cloud.query<Message>('messages', {
           conversationId: convId,
         }, {
@@ -232,6 +263,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
       const cloudConv = await cloud.getDoc<Conversation>('conversations', convId);
       if (cloudConv) {
+        // Re-entering a previously deleted conversation: remove user from deletedBy
+        const storedUserId = Taro.getStorageSync('currentUserId');
+        if ((cloudConv.deletedBy || []).includes(storedUserId)) {
+          const updatedDeletedBy = (cloudConv.deletedBy || []).filter((id) => id !== storedUserId);
+          await cloud.updateDoc('conversations', convId, { deletedBy: updatedDeletedBy });
+          cloudConv.deletedBy = updatedDeletedBy;
+        }
+        pendingDeleteIds.current.delete(convId);
         const messages = await cloud.query<Message>('messages', {
           conversationId: convId,
         }, {
@@ -369,15 +408,24 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }
 
   async function deleteConversation(conversationId: string) {
+    pendingDeleteIds.current.add(conversationId);
     dispatch({ type: 'REMOVE_CONVERSATION', payload: conversationId });
+    const storedUserId = Taro.getStorageSync('currentUserId');
+    if (!storedUserId) return;
     try {
-      // Delete all messages in this conversation via cloud function
+      // Delete messages
       const messages = await cloud.query<Message>('messages', { conversationId }, { limit: 100 });
-      for (const msg of messages) {
-        cloud.removeDocCloud('messages', msg.id).catch(() => {});
+      await Promise.all(messages.map((msg) => cloud.removeDocCloud('messages', msg.id).catch(() => {})));
+
+      // Read current deletedBy, append current user, write back
+      const conv = await cloud.getDoc<Conversation>('conversations', conversationId);
+      if (conv) {
+        const deletedBy = [...(conv.deletedBy || [])];
+        if (!deletedBy.includes(storedUserId)) {
+          deletedBy.push(storedUserId);
+        }
+        await cloud.updateDoc('conversations', conversationId, { deletedBy });
       }
-      // Delete the conversation doc via cloud function
-      await cloud.removeDocCloud('conversations', conversationId);
     } catch (e) {
       console.warn('deleteConversation cloud failed:', e);
     }

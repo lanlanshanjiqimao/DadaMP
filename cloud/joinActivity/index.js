@@ -10,6 +10,12 @@ exports.main = async (event) => {
   }
 
   try {
+    // Check if user was removed from this activity
+    const { data: preCheck } = await db.collection('activities').doc(activityId).get();
+    if ((preCheck.removedMemberIds || []).includes(userId)) {
+      return { success: false, message: 'removed from activity' };
+    }
+
     // Atomic update: only succeed if userId not already in memberIds
     const res = await db.collection('activities').doc(activityId).update({
       data: {

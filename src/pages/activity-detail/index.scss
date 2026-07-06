@@ -50,7 +50,7 @@
   padding: $spacing-lg;
   margin: $spacing-md $spacing-lg;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
 }
 
 .info-title {
@@ -105,7 +105,7 @@
 .info-label {
   font-size: $font-caption;
   color: $color-text-secondary;
-  width: 140px;
+  width: 180px;
   flex-shrink: 0;
 }
 
@@ -124,7 +124,7 @@
   padding: $spacing-lg;
   margin: 0 $spacing-lg $spacing-md;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
 }
 
 .desc-title {
@@ -149,7 +149,7 @@
   padding: $spacing-lg;
   margin: 0 $spacing-lg $spacing-md;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
 }
 
 .organizer-main {
@@ -203,7 +203,7 @@
   padding: $spacing-lg;
   margin: 0 $spacing-lg $spacing-md;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
 }
 
 .members-title {
@@ -249,7 +249,7 @@
   padding: $spacing-lg;
   margin: 0 $spacing-lg $spacing-md;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
 }
 
 .section-title {
@@ -369,7 +369,7 @@
   z-index: 100;
   padding: $spacing-md $spacing-lg;
   padding-bottom: calc(#{$spacing-md} + env(safe-area-inset-bottom));
-  background-color: #FFFFFF;
+  background-color: $color-card;
   border-top: 1px solid $color-border;
 }
 
@@ -404,7 +404,7 @@
   flex: 1;
   padding: $spacing-lg 0;
   border-radius: $radius-button;
-  background-color: $color-bg;
+  background-color: $color-card;
   border: 1px solid $color-border;
   align-items: center;
 }
@@ -465,7 +465,7 @@
   flex: 1;
   padding: $spacing-md 0;
   border-radius: $radius-button;
-  background-color: $color-bg;
+  background-color: $color-card;
   border: 1px solid $color-border;
   align-items: center;
 }

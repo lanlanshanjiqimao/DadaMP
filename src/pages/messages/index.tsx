@@ -1,23 +1,34 @@
 import { View, Text, ScrollView } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useDidShow } from '@tarojs/taro';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useChat, hasUnread } from '../../contexts/ChatContext';
+import { getStatusBarHeight } from '../../hooks/useStatusBarHeight';
 import Avatar from '../../components/Avatar';
 import './index.scss';
 
 export default function MessagesPage() {
   const { user, getUserById } = useAuth();
-  const { conversations, deleteConversation } = useChat();
+  const statusBarHeight = getStatusBarHeight();
+  const { conversations, deleteConversation, refresh } = useChat();
   const [otherUserInfo, setOtherUserInfo] = useState<Record<string, { avatarUrl?: string; name?: string }>>({});
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [hasLogin, setHasLogin] = useState(!!user);
 
-  if (!user) {
+  useDidShow(() => {
+    setHasLogin(!!user || !!Taro.getStorageSync('currentUserId'));
+    if (user || Taro.getStorageSync('currentUserId')) refresh();
+  });
+
+  if (!hasLogin) {
     return (
       <View className="messages-page">
-        <View className="header"><Text className="header-title">私信</Text></View>
+        <View className="header" style={{ paddingTop: `${statusBarHeight + 24}px` }}>
+          <Text className="header-title">私信</Text>
+        </View>
         <View className="empty">
-          <Text className="empty-title">请先登录</Text>
+          <Text className="empty-emoji">💬</Text>
+          <Text className="empty-title">欢迎使用搭搭</Text>
           <Text className="empty-subtitle" onClick={() => Taro.navigateTo({ url: '/pages/auth/index' })}>点击登录</Text>
         </View>
       </View>
@@ -61,10 +72,9 @@ export default function MessagesPage() {
 
   return (
     <View className="messages-page">
-      <View className="header">
+      <View className="header" style={{ paddingTop: `${statusBarHeight + 24}px` }}>
         <Text className="header-title">私信</Text>
       </View>
-
       <ScrollView scrollY className="conv-list">
         {myConversations.length === 0 ? (
           <View className="empty">

@@ -3,13 +3,15 @@
   box-sizing: border-box;
   min-height: 100vh;
   background-color: $color-bg-messages;
+  display: flex;
+  flex-direction: column;
 }
 
 .header {
   width: 100%;
   box-sizing: border-box;
   background: $gradient-header;
-  padding: $spacing-lg $spacing-lg $spacing-xl;
+  padding: $spacing-lg $spacing-lg 30px;
   border-radius: 0 0 40px 40px;
   box-shadow: $shadow-header;
 }
@@ -17,14 +19,14 @@
 .header-title {
   font-size: $font-h1;
   font-weight: 700;
-  color: #FFFFFF;
+  color: $color-primary-dark;
 }
 
 .conv-list {
   width: 100%;
   box-sizing: border-box;
-  height: calc(100vh - 160px);
-  padding: $spacing-md $spacing-md 0;
+  flex: 1;
+  padding: $spacing-md;
   padding-bottom: calc(110px + env(safe-area-inset-bottom));
 }
 
@@ -63,7 +65,7 @@
   padding: $spacing-md;
   margin-bottom: $spacing-sm;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
 
   &.dissolved {
     opacity: 0.5;
@@ -143,7 +145,7 @@
   border-radius: 8px;
   background: $gradient-btn-primary;
   margin-top: 8px;
-  box-shadow: 0 2px 8px rgba(74, 124, 247, 0.3);
+  box-shadow: 0 2px 8px rgba(107, 147, 248, 0.3);
 }
 
 // Modal
@@ -194,7 +196,7 @@
   flex: 1;
   padding: $spacing-md 0;
   border-radius: $radius-button;
-  background-color: $color-bg;
+  background-color: $color-card;
   border: 1px solid $color-border;
   align-items: center;
 }

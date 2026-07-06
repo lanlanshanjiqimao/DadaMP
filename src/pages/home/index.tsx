@@ -1,9 +1,11 @@
-import { View, Text, ScrollView, Input } from '@tarojs/components';
+import { View, Text, ScrollView, Input, Image } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useActivities } from '../../contexts/ActivityContext';
+import { getStatusBarHeight } from '../../hooks/useStatusBarHeight';
 import { ActivityStatus, StatusLabels, getStatusColors, getStatusLabel } from '../../constants/status';
+import Avatar from '../../components/Avatar';
 import './index.scss';
 
 // Filter types
@@ -17,6 +19,20 @@ interface FilterState {
 }
 
 const CATEGORIES = ['运动', '美食', '娱乐', '户外', '社交', '旅行', '其他'];
+
+const CATEGORY_COVER: Record<string, { emoji: string; color: string }> = {
+  '运动': { emoji: '🏃', color: '#B8CBF8' },
+  '美食': { emoji: '🍜', color: '#F8B8B8' },
+  '娱乐': { emoji: '🎮', color: '#D4B8F8' },
+  '户外': { emoji: '🏔️', color: '#A8E8D0' },
+  '社交': { emoji: '🥂', color: '#FDE8B0' },
+  '旅行': { emoji: '✈️', color: '#A8E0F0' },
+  '其他': { emoji: '🎯', color: '#B8BEC3' },
+};
+
+function getDefaultCover(category: string) {
+  return CATEGORY_COVER[category] || CATEGORY_COVER['其他'];
+}
 
 const FILTERS = [
   {
@@ -57,13 +73,54 @@ const FILTERS = [
 ];
 
 export default function HomePage() {
-  const { user } = useAuth();
+  const { user, getUserById } = useAuth();
   const { activities, refresh } = useActivities();
+  const statusBarHeight = getStatusBarHeight();
   const [filters, setFilters] = useState<FilterState>({});
   const [searchText, setSearchText] = useState('');
+  const [organizerMap, setOrganizerMap] = useState<Record<string, { name?: string; avatarUrl?: string }>>({});
+  const [hasLogin, setHasLogin] = useState(false);
 
-  useDidShow(() => { refresh(); });
+  useEffect(() => {
+    const storedUserId = Taro.getStorageSync('currentUserId');
+    if (storedUserId) setHasLogin(true);
+  }, []);
+
+  useDidShow(() => {
+    const loggedIn = !!user || !!Taro.getStorageSync('currentUserId');
+    setHasLogin(loggedIn);
+    refresh();
+  });
+
+  useEffect(() => {
+    if (user) setHasLogin(true);
+  }, [user]);
   const [openKey, setOpenKey] = useState<string | null>(null);
+
+  // Resolve organizer info
+  useEffect(() => {
+    const ids = [...new Set(activities.map((a) => a.organizerId))];
+    ids.forEach(async (oid) => {
+      if (organizerMap[oid]) return;
+      const u = await getUserById(oid);
+      if (u) {
+        setOrganizerMap((prev) => ({ ...prev, [oid]: { name: u.name, avatarUrl: u.avatarUrl } }));
+      }
+    });
+  }, [activities]);
+
+  // Compute completed activity count per user
+  const completedCountMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    activities.forEach((a) => {
+      if (a.status !== ActivityStatus.COMPLETED) return;
+      const ids = [a.organizerId, ...a.memberIds];
+      ids.forEach((uid) => {
+        map[uid] = (map[uid] || 0) + 1;
+      });
+    });
+    return map;
+  }, [activities]);
 
   // Apply filters
   const filteredActivities = useMemo(() => {
@@ -138,28 +195,21 @@ export default function HomePage() {
     return !!filters[key as keyof FilterState];
   }
 
-  if (!user) {
-    return (
-      <View className="page">
-        <View className="header">
-          <Text className="greeting">Hi, 搭子 👋</Text>
-          <Text className="app-title">搭搭</Text>
-        </View>
+  return (
+    <View className="page">
+      <View className="header" style={{ paddingTop: `${statusBarHeight + 24}px` }}>
+        <Text className="app-title">搭搭</Text>
+        <Text className="greeting">{hasLogin ? `Hi, ${user?.name} 👋` : 'Hi, 搭子 👋'}</Text>
+      </View>
+
+      {!hasLogin ? (
         <View className="empty">
           <Text className="empty-emoji">🍻</Text>
           <Text className="empty-title">欢迎使用搭搭</Text>
           <Text className="empty-subtitle" onClick={() => Taro.navigateTo({ url: '/pages/auth/index' })}>点击登录</Text>
         </View>
-      </View>
-    );
-  }
-
-  return (
-    <View className="page">
-      <View className="header">
-        <Text className="greeting">Hi, {user.name} 👋</Text>
-        <Text className="app-title">搭搭</Text>
-      </View>
+      ) : (
+      <>
 
       {/* Search */}
       <View className="search-bar">
@@ -220,34 +270,56 @@ export default function HomePage() {
             <View className="card-col">
               {filteredActivities.filter((_, i) => i % 2 === 0).map((a) => {
                 const colors = getStatusColors(a.status);
+                const hasImage = a.images && a.images.length > 0;
+                const defaultCover = getDefaultCover(a.category);
+                const timeLabel = formatPublishTime(a.createdAt);
+                const org = organizerMap[a.organizerId];
                 return (
                   <View
                     key={a.id}
                     className="card"
                     onClick={() => Taro.navigateTo({ url: `/pages/activity-detail/index?id=${a.id}` })}
                   >
-                    <View className="card-header">
-                      <Text className="card-emoji">{a.emoji}</Text>
+                    <View className="card-cover">
+                      {hasImage ? (
+                        <Image className="card-cover-img" src={a.images![0]} mode="aspectFill" />
+                      ) : (
+                        <View className="card-cover-default" style={{ backgroundColor: defaultCover.color }}>
+                          <Text className="card-cover-emoji">{defaultCover.emoji}</Text>
+                        </View>
+                      )}
                       <View
                         className="status-badge"
                         style={{ backgroundColor: colors.bg }}
                       >
-                        <Text style={{ color: colors.text, fontSize: '18px' }}>
-                          {getStatusLabel(a.status)}
+                        <Text className="status-badge-text" style={{ color: colors.text }}>
+                          {getStatusLabel(a.status)} · {a.currentPeople}/{a.maxPeople}人
                         </Text>
                       </View>
                     </View>
-                    <Text className="card-title">{a.title}</Text>
-                    <View className="card-tags">
-                      <View className="card-category">
-                        <Text className="card-category-text">{a.category}</Text>
+                    <View className="card-body">
+                      <Text className="card-title">{a.title}</Text>
+                      <View className="card-tags">
+                        <View className="card-category">
+                          <Text className="card-category-text">{a.category}</Text>
+                        </View>
+                        {timeLabel && (
+                          <View className="card-time-tag">
+                            <Text className="card-time-tag-text">{timeLabel}发布</Text>
+                          </View>
+                        )}
                       </View>
-                    </View>
-                    <Text className="card-info">{a.date}</Text>
-                    <Text className="card-info-sub">{a.location}</Text>
-                    <View className="card-footer">
-                      <Text className="card-people">{a.currentPeople}/{a.maxPeople}人</Text>
-                      <Text className="card-cost">{a.cost}</Text>
+                      <View className="card-info-row">
+                        <Text className="card-info">{a.date}</Text>
+                        <Text className="card-cost">{a.cost}</Text>
+                      </View>
+                      <Text className="card-info-sub">{a.location}</Text>
+                      <View className="card-divider" />
+                      <View className="card-organizer-row">
+                        <Avatar avatarUrl={org?.avatarUrl} size="xs" />
+                        <Text className="card-organizer-name">{a.organizerId === user?.id ? '我' : (org?.name || '组织者')}</Text>
+                        <Text className="card-organizer-count">活动{completedCountMap[a.organizerId] ?? 0}次</Text>
+                      </View>
                     </View>
                   </View>
                 );
@@ -256,34 +328,56 @@ export default function HomePage() {
             <View className="card-col">
               {filteredActivities.filter((_, i) => i % 2 === 1).map((a) => {
                 const colors = getStatusColors(a.status);
+                const hasImage = a.images && a.images.length > 0;
+                const defaultCover = getDefaultCover(a.category);
+                const timeLabel = formatPublishTime(a.createdAt);
+                const org = organizerMap[a.organizerId];
                 return (
                   <View
                     key={a.id}
                     className="card"
                     onClick={() => Taro.navigateTo({ url: `/pages/activity-detail/index?id=${a.id}` })}
                   >
-                    <View className="card-header">
-                      <Text className="card-emoji">{a.emoji}</Text>
+                    <View className="card-cover">
+                      {hasImage ? (
+                        <Image className="card-cover-img" src={a.images![0]} mode="aspectFill" />
+                      ) : (
+                        <View className="card-cover-default" style={{ backgroundColor: defaultCover.color }}>
+                          <Text className="card-cover-emoji">{defaultCover.emoji}</Text>
+                        </View>
+                      )}
                       <View
                         className="status-badge"
                         style={{ backgroundColor: colors.bg }}
                       >
-                        <Text style={{ color: colors.text, fontSize: '18px' }}>
-                          {getStatusLabel(a.status)}
+                        <Text className="status-badge-text" style={{ color: colors.text }}>
+                          {getStatusLabel(a.status)} · {a.currentPeople}/{a.maxPeople}人
                         </Text>
                       </View>
                     </View>
-                    <Text className="card-title">{a.title}</Text>
-                    <View className="card-tags">
-                      <View className="card-category">
-                        <Text className="card-category-text">{a.category}</Text>
+                    <View className="card-body">
+                      <Text className="card-title">{a.title}</Text>
+                      <View className="card-tags">
+                        <View className="card-category">
+                          <Text className="card-category-text">{a.category}</Text>
+                        </View>
+                        {timeLabel && (
+                          <View className="card-time-tag">
+                            <Text className="card-time-tag-text">{timeLabel}发布</Text>
+                          </View>
+                        )}
                       </View>
-                    </View>
-                    <Text className="card-info">{a.date}</Text>
-                    <Text className="card-info-sub">{a.location}</Text>
-                    <View className="card-footer">
-                      <Text className="card-people">{a.currentPeople}/{a.maxPeople}人</Text>
-                      <Text className="card-cost">{a.cost}</Text>
+                      <View className="card-info-row">
+                        <Text className="card-info">{a.date}</Text>
+                        <Text className="card-cost">{a.cost}</Text>
+                      </View>
+                      <Text className="card-info-sub">{a.location}</Text>
+                      <View className="card-divider" />
+                      <View className="card-organizer-row">
+                        <Avatar avatarUrl={org?.avatarUrl} size="xs" />
+                        <Text className="card-organizer-name">{a.organizerId === user?.id ? '我' : (org?.name || '组织者')}</Text>
+                        <Text className="card-organizer-count">活动{completedCountMap[a.organizerId] ?? 0}次</Text>
+                      </View>
                     </View>
                   </View>
                 );
@@ -292,6 +386,25 @@ export default function HomePage() {
           </View>
         )}
       </ScrollView>
+      </>
+      )}
     </View>
   );
+}
+
+function formatPublishTime(iso: string): string {
+  if (!iso) return '';
+  const now = new Date();
+  const d = new Date(iso);
+  const diff = now.getTime() - d.getTime();
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 60) return '刚刚';
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}小时前`;
+  const days = Math.floor(hours / 24);
+  if (days <= 3) return '近3天';
+  if (days <= 7) return '近7天';
+  if (days <= 30) return '近1月';
+  if (days <= 90) return '近3月';
+  return '3月前';
 }

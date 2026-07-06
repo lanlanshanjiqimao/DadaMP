@@ -4,7 +4,7 @@
   padding: $spacing-lg;
   margin: 0 $spacing-lg $spacing-md;
   box-shadow: $shadow-card;
-  border: 1px solid rgba(74, 124, 247, 0.06);
+  border: 1px solid rgba(76, 90, 232, 0.06);
 }
 
 .comment-empty {
@@ -82,7 +82,7 @@
 }
 
 .comment-name {
-  font-size: $font-small;
+  font-size: $font-caption;
   font-weight: 600;
   color: $color-text;
 
@@ -100,12 +100,12 @@
 }
 
 .comment-time {
-  font-size: 18px;
+  font-size: 25px;
   color: $color-text-muted;
 }
 
 .comment-text {
-  font-size: $font-small;
+  font-size: $font-caption;
   color: $color-text-secondary;
   line-height: 1.5;
   display: block;
@@ -124,7 +124,7 @@
 }
 
 .action-text {
-  font-size: 18px;
+  font-size: 25px;
   color: $color-text-muted;
 
   &.admin {
@@ -163,7 +163,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: $color-bg;
+  background-color: $color-card;
   border-radius: $radius-full;
   padding: 0 $spacing-sm 0 $spacing-md;
   border: 1px solid $color-border;
@@ -245,7 +245,7 @@
   flex: 1;
   padding: $spacing-md 0;
   border-radius: $radius-button;
-  background-color: $color-bg;
+  background-color: $color-card;
   border: 1px solid $color-border;
   align-items: center;
 }

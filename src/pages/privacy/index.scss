@@ -1,0 +1,45 @@
+.privacy-page {
+  min-height: 100vh;
+  background-color: $color-card;
+}
+
+.privacy-scroll {
+  height: 100vh;
+  padding: $spacing-lg;
+  padding-bottom: calc(#{$spacing-xl} + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.privacy-title {
+  display: block;
+  font-size: $font-h2;
+  font-weight: 700;
+  color: $color-text;
+  text-align: center;
+  margin-bottom: $spacing-md;
+}
+
+.privacy-update {
+  display: block;
+  font-size: $font-small;
+  color: $color-text-muted;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.privacy-heading {
+  display: block;
+  font-size: $font-body;
+  font-weight: 700;
+  color: $color-text;
+  margin-top: $spacing-lg;
+  margin-bottom: $spacing-sm;
+}
+
+.privacy-para {
+  display: block;
+  font-size: $font-caption;
+  color: $color-text-secondary;
+  line-height: 1.8;
+  margin-bottom: $spacing-xs;
+}

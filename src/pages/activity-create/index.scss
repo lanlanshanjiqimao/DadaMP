@@ -3,45 +3,50 @@
   box-sizing: border-box;
   min-height: 100vh;
   background-color: $color-bg;
+}
+
+.create-empty {
   display: flex;
   flex-direction: column;
-}
-
-.create-nav {
-  display: flex;
-  flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  padding: $spacing-md $spacing-lg;
-  width: 100%;
-  box-sizing: border-box;
+  padding-top: 160px;
 }
 
-.nav-back {
-  width: 120px;
+.create-empty-emoji {
+  font-size: 96px;
+  margin-bottom: $spacing-md;
 }
 
-.nav-back-text {
-  font-size: $font-caption;
-  color: $color-primary;
-}
-
-.nav-title {
-  font-size: $font-body;
-  font-weight: 700;
+.create-empty-title {
+  font-size: $font-h3;
+  font-weight: 600;
   color: $color-text;
+  margin-bottom: 8px;
 }
 
-.nav-placeholder {
-  width: 120px;
+.create-empty-subtitle {
+  font-size: $font-caption;
+  color: $color-text-muted;
+}
+
+.create-header {
+  background: $gradient-header;
+  padding: $spacing-lg $spacing-lg 30px;
+  border-radius: 0 0 40px 40px;
+  box-shadow: $shadow-header;
+}
+
+.create-header-title {
+  font-size: $font-h1;
+  font-weight: 700;
+  color: $color-primary-dark;
 }
 
 .create-scroll {
-  flex: 1;
   width: 100%;
   box-sizing: border-box;
   padding: 0 $spacing-lg;
-  padding-bottom: 180px;
+  padding-bottom: calc(280px + env(safe-area-inset-bottom));
 }
 
 .field-group {
@@ -213,8 +218,8 @@
   right: 0;
   z-index: 100;
   padding: $spacing-md $spacing-lg;
-  padding-bottom: calc(#{$spacing-md} + env(safe-area-inset-bottom));
-  background-color: #FFFFFF;
+  padding-bottom: calc(#{$spacing-md} + 110px + env(safe-area-inset-bottom));
+  background-color: $color-card;
   border-top: 1px solid $color-border;
 }
 

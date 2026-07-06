@@ -2,6 +2,7 @@ import { View, Text, ScrollView, Button } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useActivities } from '../../contexts/ActivityContext';
 import { useChat } from '../../contexts/ChatContext';
 import { User } from '../../types/user';
 import Avatar from '../../components/Avatar';
@@ -15,13 +16,18 @@ function renderStars(rating: number) {
   return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
 }
 
+const TABS = ['评价', '组织的活动'] as const;
+type UserTab = (typeof TABS)[number];
+
 export default function UserPage() {
   const router = useRouter();
   const userId = router.params.id;
   const { getUserById, user: currentUser, blockUser, unblockUser } = useAuth();
+  const { activities } = useActivities();
   const { findOrCreateDM } = useChat();
   const [user, setUser] = useState<User | null>(null);
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
+  const [activeTab, setActiveTab] = useState<UserTab>('评价');
 
   useEffect(() => {
     if (userId) {
@@ -35,6 +41,11 @@ export default function UserPage() {
     if (reviews.length === 0) return null;
     return Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10;
   }, [user?.reviews]);
+
+  const organizedActivities = useMemo(
+    () => activities.filter((a) => a.organizerId === userId),
+    [activities, userId],
+  );
 
   async function handleDM() {
     if (!userId || !currentUser || !user) return;
@@ -60,6 +71,10 @@ export default function UserPage() {
     if (!userId) return;
     Taro.showToast({ title: '已取消拉黑', icon: 'none' });
     unblockUser(userId);
+  }
+
+  function handleActivityPress(id: string) {
+    Taro.navigateTo({ url: `/pages/activity-detail/index?id=${id}` });
   }
 
   if (!user) {
@@ -135,28 +150,64 @@ export default function UserPage() {
           </View>
         )}
 
-        {/* Reviews */}
-        {user.reviews && user.reviews.length > 0 && (
-          <View className="reviews-section">
-            <Text className="section-title">评价</Text>
-            {user.reviews.map((review, i) => (
-              <View key={i} className="review-card">
-                <View className="review-header">
-                  <Text className="review-rating">{'⭐'.repeat(Math.round(review.rating))}</Text>
-                </View>
-                {review.tags && review.tags.length > 0 && (
-                  <View className="review-tags">
-                    {review.tags.map((tag, j) => (
-                      <View key={j} className="review-tag">
-                        <Text className="review-tag-text">{tag}</Text>
-                      </View>
-                    ))}
+        <View className="divider" />
+
+        {/* Tab segment */}
+        <View className="segment">
+          {TABS.map((tab) => (
+            <View
+              key={tab}
+              className={`segment-tab ${activeTab === tab ? 'active' : ''}`}
+              onClick={() => setActiveTab(tab)}
+            >
+              <Text className={`segment-text ${activeTab === tab ? 'active' : ''}`}>{tab}</Text>
+            </View>
+          ))}
+        </View>
+
+        {/* Tab content */}
+        {activeTab === '评价' ? (
+          user.reviews && user.reviews.length > 0 ? (
+            <View className="reviews-section">
+              {user.reviews.map((review, i) => (
+                <View key={i} className="review-card">
+                  <View className="review-header">
+                    <Text className="review-rating">{'⭐'.repeat(Math.round(review.rating))}</Text>
                   </View>
-                )}
-                {review.content && <Text className="review-content">{review.content}</Text>}
+                  {review.tags && review.tags.length > 0 && (
+                    <View className="review-tags">
+                      {review.tags.map((tag, j) => (
+                        <View key={j} className="review-tag">
+                          <Text className="review-tag-text">{tag}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                  {review.content && <Text className="review-content">{review.content}</Text>}
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View className="empty">
+              <Text className="empty-text">暂无评价</Text>
+            </View>
+          )
+        ) : (
+          organizedActivities.length > 0 ? (
+            organizedActivities.map((a) => (
+              <View key={a.id} className="activity-card" onClick={() => handleActivityPress(a.id)}>
+                <Text className="card-emoji">{a.emoji}</Text>
+                <View className="card-content">
+                  <Text className="card-title">{a.title}</Text>
+                  <Text className="card-info">{a.date} · {a.location}</Text>
+                </View>
               </View>
-            ))}
-          </View>
+            ))
+          ) : (
+            <View className="empty">
+              <Text className="empty-text">暂无组织的活动</Text>
+            </View>
+          )
         )}
       </ScrollView>
 
